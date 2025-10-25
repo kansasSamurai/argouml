@@ -42,7 +42,9 @@ package org.argouml.ui;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.text.MessageFormat;
@@ -60,19 +62,21 @@ public class HeapMonitor extends JComponent implements ActionListener {
     // % thresholds for bar color changes
     private static final int WARN_THRESHOLD = 75;
     private static final int CRITICAL_THRESHOLD = 90;
-    
-    private static final Color OK_COLOR = new Color(0, 200, 100);
 
-    private static final Color WARN_COLOR = new Color(255, 190, 125);
+    private static final Color OK_COLOR = Color.decode("#579340"); //new Color(0, 200, 100);
 
-    private static final Color CRITICAL_COLOR = new Color(255, 70, 70);
+    private static final Color WARN_COLOR = Color.decode("#A87829"); // new Color(255, 190, 125);
 
-    private static final Color CURRENT_USED_COLOR = new Color(0, 0, 0);
+    private static final Color CRITICAL_COLOR = Color.decode("#CD4E3C"); //new Color(255, 70, 70);
 
-    private static final Color CURRENT_HEAP_COLOR = new Color(255, 255, 0);
+    private static final Color CURRENT_USED_COLOR = Color.black;
+
+    private static final Color CURRENT_HEAP_COLOR = Color.yellow;
 
     private static final long M = 1024 * 1024;
     
+    private static final long serialVersionUID = 1L;
+
     // Virtual memory (heap) stats
     private long free;
     private long total;
@@ -83,7 +87,7 @@ public class HeapMonitor extends JComponent implements ActionListener {
      * Construct a graphical JVM heap monitor component.
      */
     public HeapMonitor() {
-         super();
+        super();
         Dimension size = new Dimension(200, 20);
         setPreferredSize(size);
 
@@ -94,43 +98,45 @@ public class HeapMonitor extends JComponent implements ActionListener {
         Timer timer = new Timer(1000, this);
         timer.start();
     }
-    
-    public void paint (Graphics g) {        
-        Rectangle bounds = getBounds();
+
+    public void paint(Graphics g) {
+        final Graphics2D g2 = (Graphics2D)g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        final Rectangle bounds = getBounds();
         int usedX = (int) (used * bounds.width / max);
         int currentHeapX = (int) (total * bounds.width / max);
         int warnX = WARN_THRESHOLD * bounds.width / 100;
         int dangerX = CRITICAL_THRESHOLD * bounds.width / 100;
-        
-        Color savedColor = g.getColor();
-        g.setColor(OK_COLOR);
-        g.fillRect(0, 0, warnX, bounds.height);
 
-        g.setColor(WARN_COLOR);
-        g.fillRect(warnX, 0, dangerX - warnX, bounds.height);
+        g2.setColor(OK_COLOR);
+        g2.fillRect(0, 0, warnX, bounds.height);
 
-        g.setColor(CRITICAL_COLOR);
-        g.fillRect(dangerX, 0, bounds.width - dangerX, bounds.height);
+        g2.setColor(WARN_COLOR);
+        g2.fillRect(warnX, 0, dangerX - warnX, bounds.height);
+
+        g2.setColor(CRITICAL_COLOR);
+        g2.fillRect(dangerX, 0, bounds.width - dangerX, bounds.height);
 
         // Thin bar to show current used
-        g.setColor(CURRENT_USED_COLOR);
-        g.fillRect(usedX - 2, 0, 2, bounds.height);
+        g2.setColor(CURRENT_USED_COLOR);
+        g2.fillRect(usedX - 2, 0, 2, bounds.height);
 
         // Thin bar to show current allocated heap size
-        g.setColor(CURRENT_HEAP_COLOR);
-        g.fillRect(currentHeapX - 2, 0, 2, bounds.height);
+        g2.setColor(CURRENT_HEAP_COLOR);
+        g2.fillRect(currentHeapX - 2, 0, 2, bounds.height);
 
-        g.setColor(getForeground());
-
+        // Message, e.g. "25M used of 250M max"
         String s = MessageFormat.format("{0}M used of {1}M max",
                 new Object[] {(long) (used / M), (long) (max / M) });
-        
-        int x = (bounds.width - g.getFontMetrics().stringWidth(s)) / 2;
-        int y = (bounds.height + g.getFontMetrics().getHeight()) / 2;
-        g.drawString(s, x, y);
-        
-        g.setColor(savedColor);
-       
+        int x = (bounds.width - g2.getFontMetrics().stringWidth(s)) / 2;
+        int y = (bounds.height + g2.getFontMetrics().getHeight()) / 2;
+            y = (bounds.height + g2.getFontMetrics().getAscent()) / 2;
+        g2.setColor(Color.white); //(getForeground());
+        g2.drawString(s, x, y);
+
+        g2.dispose();
     }
 
     /*
@@ -140,7 +146,7 @@ public class HeapMonitor extends JComponent implements ActionListener {
         updateStats();
         repaint();
     }
-    
+
     private void updateStats() {
         free = Runtime.getRuntime().freeMemory();
         total = Runtime.getRuntime().totalMemory();
@@ -154,5 +160,5 @@ public class HeapMonitor extends JComponent implements ActionListener {
                 });
         setToolTipText(tip);
     }
-    
+
 }
