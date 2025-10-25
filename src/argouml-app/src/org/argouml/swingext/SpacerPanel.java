@@ -49,12 +49,16 @@ public class SpacerPanel extends JPanel {
 
     private int w = 10, h = 10;
 
+    private Dimension dimension;
+
+    private static final long serialVersionUID = 1L;
+
     /**
      * The constructor.
      *
      */
     public SpacerPanel() { 
-        // no initialization required
+        this(10, 10);
     }
 
     /**
@@ -63,20 +67,24 @@ public class SpacerPanel extends JPanel {
      * @param width the width
      * @param height the height
      */
-    public SpacerPanel(int width, int height) { w = width; h = height; }
+    public SpacerPanel(int width, int height) { 
+        w = width; h = height;
+        dimension = new Dimension(w, h);
+    }
 
     /*
      * @see java.awt.Component#getMinimumSize()
      */
-    public Dimension getMinimumSize() { return new Dimension(w, h); }
+    public Dimension getMinimumSize() { return dimension; }
 
     /*
      * @see java.awt.Component#getPreferredSize()
      */
-    public Dimension getPreferredSize() { return new Dimension(w, h); }
+    public Dimension getPreferredSize() { return dimension; }
 
     /*
      * @see java.awt.Component#getSize()
      */
-    public Dimension getSize() { return new Dimension(w, h); }
+    public Dimension getSize() { return dimension; }
+
 } /* end class SpacerPanel */
