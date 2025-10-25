@@ -66,9 +66,8 @@ import org.tigris.swidgets.LabelledLayout;
  *  @author Jeremy Jones
  *  @since  0.9.7
  */
-class SettingsTabAppearance
-    extends JPanel
-    implements GUISettingsTabInterface {
+@SuppressWarnings({"rawtypes","unchecked"})
+class SettingsTabAppearance extends JPanel implements GUISettingsTabInterface {
 
     private JComboBox	lookAndFeel;
     private JComboBox	metalTheme;
@@ -96,12 +95,10 @@ class SettingsTabAppearance
         topPanel = new JPanel(new LabelledLayout(labelGap, componentGap));
 
         JLabel label = new JLabel(Translator.localize("label.look-and-feel"));
-        lookAndFeel =
-	    new JComboBox(LookAndFeelMgr.getInstance()
-			  .getAvailableLookAndFeelNames());
+        lookAndFeel = new JComboBox(LookAndFeelMgr.getInstance().getAvailableLookAndFeelNames());
         lookAndFeel.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                setMetalThemeState();
+                updateMetalThemeState();
             }
         });
         label.setLabelFor(lookAndFeel);
@@ -155,19 +152,18 @@ class SettingsTabAppearance
         restart.setBorder(BorderFactory.createEmptyBorder(10, 2, 10, 2));
         add(restart, BorderLayout.SOUTH);
 
-        setMetalThemeState();
+        updateMetalThemeState();
     }
 
     /**
      * Enables or disables the metal theme controls depending on whether
      * or not themes are supported by the selected look and feel.
      */
-    private void setMetalThemeState() {
+    private void updateMetalThemeState() {
         String lafName = (String) lookAndFeel.getSelectedItem();
-        boolean enabled =
-	    LookAndFeelMgr.getInstance().isThemeCompatibleLookAndFeel(
-		LookAndFeelMgr.getInstance().getLookAndFeelFromName(lafName));
 
+        LookAndFeelMgr mgr = LookAndFeelMgr.getInstance();
+        boolean enabled = mgr.isThemeCompatibleLookAndFeel(mgr.getLookAndFeelFromName(lafName));
         metalLabel.setEnabled(enabled);
         metalTheme.setEnabled(enabled);
     }
