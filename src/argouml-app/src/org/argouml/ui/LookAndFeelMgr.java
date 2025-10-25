@@ -45,11 +45,20 @@
 package org.argouml.ui;
 
 import java.awt.Font;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import javax.swing.LookAndFeel;
 import javax.swing.UIManager;
+import javax.swing.UIManager.LookAndFeelInfo;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.plaf.metal.DefaultMetalTheme;
 import javax.swing.plaf.metal.MetalLookAndFeel;
@@ -89,21 +98,17 @@ public final class LookAndFeelMgr {
     /**
      * The Metal look and feel class name.
      */
-    private static final String                 METAL_LAF_CLASS_NAME =
-	"javax.swing.plaf.metal.MetalLookAndFeel";
+    private static final String METAL_LAF_CLASS_NAME = "javax.swing.plaf.metal.MetalLookAndFeel";
 
     /**
      * Display name and configuration key for default look and feel and theme.
      */
-    private static final String			DEFAULT_KEY = "Default";
+    private static final String DEFAULT_KEY = "Default";
 
     // JasonsThemes
-    private static final MetalTheme		DEFAULT_THEME =
-	new JasonsTheme();
-    private static final MetalTheme		BIG_THEME =
-	new JasonsBigTheme();
-    private static final MetalTheme		HUGE_THEME =
-	new JasonsHugeTheme();
+    private static final MetalTheme DEFAULT_THEME = new JasonsTheme();
+    private static final MetalTheme BIG_THEME = new JasonsBigTheme();
+    private static final MetalTheme HUGE_THEME = new JasonsHugeTheme();
 
     /**
      * The list of supported MetalThemes.
@@ -116,10 +121,18 @@ public final class LookAndFeelMgr {
     };
 
     /**
-     * The class name of Swing's default look and feel (will be used if
-     * the LookAndFeel property is null).
+     * The class name of Swing's default look and feel 
+     * (will be used if the LookAndFeel property is null).
      */
-    private String				defaultLafClass;
+    private String defaultLafClass;
+
+    /**
+     * Lazy loaded array of available look and feels.
+     * available = "installed" + "user defined"
+     * 
+     * Once initialized, there is no need to keep calling UIManager.getInstalledLookAndFeels().
+     */
+    private Map<String,UIManager.LookAndFeelInfo> availableLafs = new HashMap<>();
 
     /**
      * Get the single instance of the LookAndFeelMgr.
@@ -140,6 +153,7 @@ public final class LookAndFeelMgr {
         } else {
             defaultLafClass = null;
         }
+        LOG.info("defaultLafClass: " + defaultLafClass);
     }
 
     /**
@@ -179,20 +193,35 @@ public final class LookAndFeelMgr {
 
     /**
      * Returns the display names of the available look and feel choices.
-     * This may be used to fill a combobox to allow the user
-     * to select the LAF.
+     * This may be used to fill a combobox to allow the user to select the LAF.
      *
      * @return	look and feel display names
      */
     public String[] getAvailableLookAndFeelNames() {
-        UIManager.LookAndFeelInfo[] lafs = UIManager.getInstalledLookAndFeels();
 
-        String[] names = new String[lafs.length + 1];
-        names[0] = DEFAULT_KEY;
-        for (int i = 0; i < lafs.length; ++i) {
-            names[i + 1] = lafs[i].getName();
-        }
+        Set<String> keyset = this.getAvailableLafs().keySet();
+        List<String> keylist = new ArrayList<>();
+        keylist.addAll(keyset);
+        Collections.sort(keylist);
 
+        String[] names = keylist.toArray(new String[0]);; 
+//        List<String> names = new ArrayList<>(Arrays.asList(DEFAULT_KEY));
+//        Arrays.stream(lafs).forEach(alaf -> names.add(alaf.getName()));
+////        String[] names = new String[lafs.length + 1];
+////        names[0] = DEFAULT_KEY;
+////        for (int i = 0; i < lafs.length; ++i) {
+////            names[i + 1] = lafs[i].getName();
+////        }
+////        return names;
+//        names.add("com.formdev.flatlaf.FlatLightLaf");
+//        names.add("com.formdev.flatlaf.FlatDarkLaf");
+//        names.add("com.formdev.flatlaf.FlatDarculaLaf");
+//        names.add("com.formdev.flatlaf.FlatIntelliJLaf");
+//        names.add("com.formdev.flatlaf.themes.FlatMacLightLaf");
+//        names.add("com.formdev.flatlaf.themes.FlatMacDarkLaf");
+
+        LOG.info("AvailableLookAndFeelNames: " + names);
+        // System.out.println("getAvailableLookAndFeelNames: " + keylist);
         return names;
     }
 
@@ -224,15 +253,16 @@ public final class LookAndFeelMgr {
             return null;
         }
 
-        String className = null;
+        String className = this.getAvailableLafs().get(name).getClassName();
+//
+//        UIManager.LookAndFeelInfo[] lafs = UIManager.getInstalledLookAndFeels();
+//        for (int i = 0; i < lafs.length; ++i) {
+//            if (lafs[i].getName().equals(name)) {
+//                className = lafs[i].getClassName();
+//            }
+//        }
 
-        UIManager.LookAndFeelInfo[] lafs = UIManager.getInstalledLookAndFeels();
-        for (int i = 0; i < lafs.length; ++i) {
-            if (lafs[i].getName().equals(name)) {
-                className = lafs[i].getClassName();
-            }
-        }
-
+        // System.out.println("getLookAndFeelFromName: " + className);
         return className;
     }
 
@@ -282,8 +312,7 @@ public final class LookAndFeelMgr {
      * @return	current look and feel class name
      */
     public String getCurrentLookAndFeel() {
-        String value =
-	    Configuration.getString(Argo.KEY_LOOK_AND_FEEL_CLASS, null);
+        String value = Configuration.getString(Argo.KEY_LOOK_AND_FEEL_CLASS, null);
         if (DEFAULT_KEY.equals(value)) {
             value = null;
         }
@@ -297,20 +326,18 @@ public final class LookAndFeelMgr {
      */
     public String getCurrentLookAndFeelName() {
         String currentLookAndFeel = getCurrentLookAndFeel();
-
         if (currentLookAndFeel == null) {
             return DEFAULT_KEY;
         }
-        String name = null;
 
-        UIManager.LookAndFeelInfo[] lafs =
-            UIManager.getInstalledLookAndFeels();
-        for (int i = 0; i < lafs.length; ++i) {
-            if (lafs[i].getClassName().equals(currentLookAndFeel)) {
-                name = lafs[i].getName();
+        String name = null;
+        for (Entry<String, LookAndFeelInfo> lafinfo : this.getAvailableLafs().entrySet()) {
+            if (lafinfo.getValue().getClassName().equals(currentLookAndFeel)) {
+                name = lafinfo.getValue().getName();
             }
         }
 
+        // System.out.println("getCurrentLookAndFeelName: " + name);
         return name;
     }
 
@@ -438,18 +465,50 @@ public final class LookAndFeelMgr {
     }
 
     /**
+     * Wraps all access to UIManager.getInstalledLookAndFeels() so that custom
+     * Look and Feel libraries (such as FlatLaf) can also be used.
+     * 
+     * @return a map of LAF display name (e.g. "Motif") 
+     * to LookAndFeelInfo objects that include the associated classname
+     * (e.g. "com.sun.java.swing.plaf.motif.MotifLookAndFeel").
+     */
+    private Map<String,UIManager.LookAndFeelInfo> getAvailableLafs() {
+        if (availableLafs.isEmpty()) {
+            LookAndFeelInfo[] installed = UIManager.getInstalledLookAndFeels();
+            Arrays.stream(installed).forEach(o -> availableLafs.put(o.getName(), o));
+            // Arrays.stream(installed).forEach(o -> System.out.println("Installed LAF: " + o.getClassName()));
+
+            availableLafs.put("FlatLightLaf", new LookAndFeelInfo("FlatLightLaf", "com.formdev.flatlaf.FlatLightLaf"));
+            availableLafs.put("FlatDarkLaf", new LookAndFeelInfo("FlatLightLaf", "com.formdev.flatlaf.FlatDarkLaf"));
+            availableLafs.put("FlatDarculaLaf", new LookAndFeelInfo("FlatDarculaLaf", "com.formdev.flatlaf.FlatDarculaLaf"));
+            availableLafs.put("FlatIntelliJLaf", new LookAndFeelInfo("FlatIntelliJLaf", "com.formdev.flatlaf.FlatIntelliJLaf"));
+            availableLafs.put("FlatMacLightLaf", new LookAndFeelInfo("FlatMacLightLaf", "com.formdev.flatlaf.themes.FlatMacLightLaf"));
+            availableLafs.put("FlatMacDarkLaf", new LookAndFeelInfo("FlatMacDarkLaf", "com.formdev.flatlaf.themes.FlatMacDarkLaf"));
+        }
+
+        return availableLafs;
+    }
+
+    /**
      * Sets the look and feel in the GUI by calling UIManager.setLookAndFeel().
      *
-     * @param	lafClass	class name of look and feel
+     * @param lafClass class name of look and feel
      */
     private void setLookAndFeel(String lafClass) {
         try {
-            if (lafClass == null && defaultLafClass != null) {
-                // Set to the default LAF
-                UIManager.setLookAndFeel(defaultLafClass);
+            if (lafClass == null) {
+                if (defaultLafClass != null) {
+                    // Set to the default LAF
+                    UIManager.setLookAndFeel(defaultLafClass);
+                }
             } else {
-                // Set a custom LAF
-                UIManager.setLookAndFeel(lafClass);
+                if (lafClass.contains("flatlaf")) {
+                    // Set a custom LAF
+                    UIManager.setLookAndFeel(lafClass);
+                } else {
+                    // Set a custom LAF
+                    UIManager.setLookAndFeel(lafClass);
+                }
             }
         } catch (UnsupportedLookAndFeelException e) {
             LOG.log(Level.SEVERE, "", e);
@@ -514,4 +573,5 @@ public final class LookAndFeelMgr {
 
         return theme;
     }
+
 }
