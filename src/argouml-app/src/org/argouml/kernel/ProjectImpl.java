@@ -44,7 +44,6 @@ package org.argouml.kernel;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyVetoException;
-import java.beans.VetoableChangeSupport;
 import java.io.File;
 import java.net.URI;
 import java.util.ArrayList;
@@ -86,16 +85,14 @@ import org.tigris.gef.presentation.Fig;
  */
 public class ProjectImpl implements java.io.Serializable, Project {
 
-    private static final Logger LOG =
-        Logger.getLogger(ProjectImpl.class.getName());
+    private static final Logger LOG = Logger.getLogger(ProjectImpl.class.getName());
 
     Set<ProjectListener> projectListeners = new HashSet<ProjectListener>();
-    
+
     /**
      * Default name for a project.
      */
-    private static final String UNTITLED_FILE =
-	Translator.localize("label.projectbrowser-title");
+    private static final String UNTITLED_FILE = Translator.localize("label.projectbrowser-title");
 
     /**
      * The project type
@@ -116,6 +113,7 @@ public class ProjectImpl implements java.io.Serializable, Project {
     private String authorname;
     private String authoremail;
     private String description;
+
     /* The ArgoUML version with which this project was last saved: */
     private String version;
 
@@ -138,10 +136,11 @@ public class ProjectImpl implements java.io.Serializable, Project {
     /**
      * Instances of the UML model.
      */
-    private final List models = new ArrayList();
+    private final List<Object> models = new ArrayList<>();
 
     private Object root;
-    private final Collection roots = new HashSet();
+
+    private final Collection<Object> roots = new HashSet<>();
 
     /**
      * Instances of the UML diagrams.
@@ -167,12 +166,13 @@ public class ProjectImpl implements java.io.Serializable, Project {
     private HashMap<String, Object> defaultModelTypeCache =
         new HashMap<String, Object>();
 
-    private final Collection trashcan = new ArrayList();
+    private final Collection<Object> trashcan = new ArrayList<>();
 
     // TODO: Change this to use an UndoManager instance per project when
     // GEF has been enhanced.
     private UndoManager undoManager = new DefaultUndoManager(this);
 
+    @SuppressWarnings("unused")
     private boolean dirty = false;
 
     /**
@@ -197,6 +197,7 @@ public class ProjectImpl implements java.io.Serializable, Project {
     /**
      * Constructor.
      */
+    @SuppressWarnings("deprecation")
     public ProjectImpl(int type) {
         projectType = type;
         setProfileConfiguration(new ProfileConfiguration(this));
@@ -411,15 +412,12 @@ public class ProjectImpl implements java.io.Serializable, Project {
                     addMember(defaultDiagram);
                 }
             } else {
-                // Make the topmost diagram (that is not the one being deleted)
-                // current.
+                // Make the topmost diagram (that is not the one being deleted) current.
                 defaultDiagram = diagrams.get(0);
-                LOG.log(Level.FINE,
-                        "Candidate default diagram is {0}", defaultDiagram);
+                LOG.log(Level.FINE, "Candidate default diagram is {0}", defaultDiagram);
                 if (defaultDiagram == d) {
                     defaultDiagram = diagrams.get(1);
-                    LOG.log(Level.FINE,
-                            "Switching default diagram to {0}", defaultDiagram);
+                    LOG.log(Level.FINE, "Switching default diagram to {0}", defaultDiagram);
                 }
             }
             activeDiagram = defaultDiagram;
@@ -428,7 +426,7 @@ public class ProjectImpl implements java.io.Serializable, Project {
         }
 
         removeDiagram(d);
-        members.remove(d);
+        members.remove((ProjectMember)d); // possible incorrect cast
         d.remove();
         setSaveEnabled(true);
     }
@@ -437,6 +435,7 @@ public class ProjectImpl implements java.io.Serializable, Project {
      * Enables the save action if this project is the current project
      * @param enable true to enable
      */
+    @SuppressWarnings("deprecation")
     private void setSaveEnabled(boolean enable) {
         ProjectManager pm = ProjectManager.getManager();
         if (pm.getCurrentProject() == this) {
@@ -527,14 +526,13 @@ public class ProjectImpl implements java.io.Serializable, Project {
         historyFile = s;
     }
 
-
-    public List getUserDefinedModelList() {
+    public List<Object> getUserDefinedModelList() {
         return models;
     }
 
-
-    public Collection getModels() {
-        Set result = new HashSet();
+    @SuppressWarnings("unchecked")
+    public Collection<Object> getModels() {
+        Set<Object> result = new HashSet<Object>();
         result.addAll(models);
         for (Profile profile : getProfileConfiguration().getProfiles()) {
             try {
@@ -558,7 +556,6 @@ public class ProjectImpl implements java.io.Serializable, Project {
      * {@link #getUserDefinedModelList()} or {@link #getModels()}.
      * @see org.argouml.kernel.Project#getModel()
      */
-    @SuppressWarnings("deprecation")
     @Deprecated
     public Object getModel() {
         if (models.size() != 1) {
@@ -670,8 +667,7 @@ public class ProjectImpl implements java.io.Serializable, Project {
         return figs;
     }
 
-
-    public Collection findAllPresentationsFor(Object obj) {
+    public Collection<Fig> findAllPresentationsFor(Object obj) {
         Collection<Fig> figs = new ArrayList<Fig>();
         for (ArgoDiagram diagram : diagrams) {
             Fig aFig = diagram.presentationFor(obj);
@@ -693,7 +689,7 @@ public class ProjectImpl implements java.io.Serializable, Project {
                     + ". A namespace was expected.");
     	}
 
-        Collection allClassifiers =
+        Collection<?> allClassifiers =
             Model.getModelManagementHelper()
 	        .getAllModelElementsOfKind(namespace,
 	                Model.getMetaTypes().getClassifier());
@@ -707,8 +703,6 @@ public class ProjectImpl implements java.io.Serializable, Project {
         return null;
     }
 
-
-    @SuppressWarnings("deprecation")
     @Deprecated
     public void setCurrentNamespace(final Object m) {
 
@@ -719,24 +713,22 @@ public class ProjectImpl implements java.io.Serializable, Project {
         currentNamespace = m;
     }
 
-
-    @SuppressWarnings("deprecation")
     @Deprecated
     public Object getCurrentNamespace() {
         return currentNamespace;
     }
 
-
+    @Override
     public List<ArgoDiagram> getDiagramList() {
         return Collections.unmodifiableList(diagrams);
     }
 
-
+    @Override
     public int getDiagramCount() {
         return diagrams.size();
     }
 
-
+    @Override
     public ArgoDiagram getDiagram(String name) {
         for (ArgoDiagram ad : diagrams) {
             if (ad.getName() != null && ad.getName().equals(name)) {
@@ -885,7 +877,7 @@ public class ProjectImpl implements java.io.Serializable, Project {
 
     public void moveToTrash(Object obj) {
         if (obj instanceof Collection) {
-            Iterator i = ((Collection) obj).iterator();
+            Iterator<?> i = ((Collection<?>) obj).iterator();
             while (i.hasNext()) {
                 Object trash = i.next();
                 if (!trashcan.contains(trash)) {
@@ -953,14 +945,10 @@ public class ProjectImpl implements java.io.Serializable, Project {
         }
     }
 
-
-    @SuppressWarnings("deprecation")
     @Deprecated
     public boolean isInTrash(Object obj) {
         return trashcan.contains(obj);
     }
-
-
 
     public Object findTypeInDefaultModel(String name) {
         if (defaultModelTypeCache.containsKey(name)) {
@@ -973,27 +961,20 @@ public class ProjectImpl implements java.io.Serializable, Project {
         return result;
     }
 
-
-    @SuppressWarnings("deprecation")
     @Deprecated
     public final Object getRoot() {
         return root;
     }
 
-
-    @SuppressWarnings("deprecation")
     @Deprecated
     public void setRoot(final Object theRoot) {
 
         if (theRoot == null) {
-            throw new IllegalArgumentException(
-        	    "A root model element is required");
+            throw new IllegalArgumentException("A root model element is required");
         }
-        if (!Model.getFacade().isAModel(theRoot)
-                && !Model.getFacade().isAProfile(theRoot)) {
+        if (!Model.getFacade().isAModel(theRoot) && !Model.getFacade().isAProfile(theRoot)) {
             throw new IllegalArgumentException(
-        	    "The root model element must be a model - got "
-        	    + theRoot.getClass().getName());
+                    "The root model element must be a model - got " + theRoot.getClass().getName());
         }
 
         Object treeRoot = Model.getModelManagementFactory().getRootModel();
@@ -1010,13 +991,13 @@ public class ProjectImpl implements java.io.Serializable, Project {
         roots.add(theRoot);
     }
 
-
-    public final Collection getRoots() {
+    @Override
+    public final Collection<Object> getRoots() {
         return Collections.unmodifiableCollection(roots);
     }
 
-
-    public void setRoots(final Collection elements) {
+    @Override
+    public void setRoots(final Collection<?> elements) {
         boolean modelFound = false;
         for (Object element : elements) {
             if (!Model.getFacade().isAPackage(element)) {
@@ -1064,39 +1045,38 @@ public class ProjectImpl implements java.io.Serializable, Project {
         return rv;
     }
 
-
+    @Override
     public Map<String, Object> getUUIDRefs() {
         return uuidRefs;
     }
 
-
+    @Override
     public void setSearchPath(final List<String> theSearchpath) {
         searchpath.clear();
         searchpath.addAll(theSearchpath);
     }
 
+    @Override
     public void setUUIDRefs(Map<String, Object> uUIDRefs) {
         uuidRefs = uUIDRefs;
     }
 
-    @SuppressWarnings("deprecation")
     @Deprecated
     public ArgoDiagram getActiveDiagram() {
         return activeDiagram;
     }
 
-
-
-    @SuppressWarnings("deprecation")
     @Deprecated
     public void setActiveDiagram(final ArgoDiagram theDiagram) {
         activeDiagram = theDiagram;
     }
 
+    @Override
     public void setSavedDiagramName(String diagramName) {
         savedDiagramName = diagramName;
     }
 
+    @Override
     public void remove() {
         for (ArgoDiagram diagram : diagrams) {
             diagram.remove();
@@ -1149,29 +1129,32 @@ public class ProjectImpl implements java.io.Serializable, Project {
         persistenceVersion = pv;
     }
 
-
+    @Override
     public String repair() {
         StringBuilder report = new StringBuilder();
-        Iterator it = members.iterator();
-        while (it.hasNext()) {
-            ProjectMember member = (ProjectMember) it.next();
+        for (ProjectMember member : members) {
             report.append(member.repair());
         }
+
         return report.toString();
     }
 
-
+    @Override
     public ProjectSettings getProjectSettings() {
         return projectSettings;
     }
+
+    @Override
     public UndoManager getUndoManager() {
         return undoManager;
     }
 
+    @Override
     public ProfileConfiguration getProfileConfiguration() {
         return profileConfiguration;
     }
 
+    @Override
     public void setProfileConfiguration(ProfileConfiguration pc) {
         if (this.profileConfiguration != pc) {
             if (this.profileConfiguration != null) {
@@ -1188,6 +1171,8 @@ public class ProjectImpl implements java.io.Serializable, Project {
         ProfileFacade.applyConfiguration(pc);
     }
 
+    @Override
+    @SuppressWarnings("deprecation")
     public boolean isDirty() {
         // TODO: Placeholder implementation until support for tracking on
         // a per-project basis is implemented
@@ -1195,6 +1180,8 @@ public class ProjectImpl implements java.io.Serializable, Project {
         return ProjectManager.getManager().isSaveActionEnabled();
     }
 
+    @Override
+    @SuppressWarnings("deprecation")
     public void setDirty(boolean isDirty) {
         // TODO: Placeholder implementation until support for tracking on
         // a per-project basis is implemented
@@ -1226,4 +1213,5 @@ public class ProjectImpl implements java.io.Serializable, Project {
     public void removeProjectListener(ProjectListener listener) {
         projectListeners.remove(listener);
     }
+
 }

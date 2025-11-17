@@ -56,20 +56,20 @@ import org.tigris.gef.presentation.Fig;
 import org.tigris.gef.presentation.FigNode;
 
 /**
- * An interface to decouple ArgoUML from GEF and to untangle the Project <->
- * ArgoDiagram ball of string.
+ * An interface to decouple ArgoUML from GEF and to 
+ * untangle the Project <-> ArgoDiagram ball of string.
  * <p>
  * Although this interface is implemented by {@link ArgoDiagramImpl}, it does
  * <em>NOT</em> extend any GEF interfaces (since GEF is made up entirely of
- * concrete classes), so any new methods which are added to
+ * concrete classes). Therefore, any new methods which are added to
  * {@link org.tigris.gef.base.Diagram} and which are needed by ArgoUML will need
  * to be added to this interface manually.
  * 
  * @author Tom Morris <tfmorris@gmail.com>
  * @since 0.25.4 when it replaced the implementation class of the same name
  */
-public interface ArgoDiagram extends ArgoNotationEventListener,
-    ArgoDiagramAppearanceEventListener {
+public interface ArgoDiagram 
+    extends ArgoNotationEventListener, ArgoDiagramAppearanceEventListener {
 
     /**
      * Set the rendering settings for this diagram.
@@ -146,15 +146,14 @@ public interface ArgoDiagram extends ArgoNotationEventListener,
      * by a FigEdge.
      * @see org.tigris.gef.base.Diagram#getEdges()
      */
-    public List getEdges();
+    public List<?> getEdges();
 
     /**
      * Get all the model elements in this diagram that are represented
      * by a FigNode.
      * @see org.tigris.gef.base.Diagram#getNodes()
      */
-    public List getNodes();
-
+    public List<?> getNodes();
 
     /**
      * We hang our heads in shame. There are still bugs in ArgoUML
@@ -175,7 +174,7 @@ public interface ArgoDiagram extends ArgoNotationEventListener,
      * 
      * @see org.tigris.gef.base.Diagram#presentationsFor(java.lang.Object)
      */
-    public List presentationsFor(Object obj);
+    public List<?> presentationsFor(Object obj);
 
     /**
      * Remove this diagram from existence.
@@ -297,11 +296,10 @@ public interface ArgoDiagram extends ArgoNotationEventListener,
     
     ///////////////// GEF Methods ////////////////////////////
     // TODO: These should really be picked up automatically from
-    // some GEF interface that we extend, but there is no such
-    // thing.  NOTE: We've only added methods used by ArgoUML,
-    // so it's possible that external consumers need other methods.
-    
-    
+    // some GEF interface that we extend, but there is no such thing.  
+    // NOTE: We have only added methods used by ArgoUML,
+    // so it is quite possible that external consumers need other methods.
+
     /**
      * @param listener
      * @see org.tigris.gef.base.Diagram#addVetoableChangeListener(VetoableChangeListener)
@@ -319,49 +317,47 @@ public interface ArgoDiagram extends ArgoNotationEventListener,
      * @param listener
      * @see org.tigris.gef.base.Diagram#addPropertyChangeListener(String, PropertyChangeListener)
      */
-    public void addPropertyChangeListener(String property,
-            PropertyChangeListener listener);
+    public void addPropertyChangeListener(String property, PropertyChangeListener listener);
 
     /**
      * @param property
      * @param listener
      * @see org.tigris.gef.base.Diagram#removePropertyChangeListener(String, PropertyChangeListener)
      */
-    public void removePropertyChangeListener(String property,
-            PropertyChangeListener listener);
-    
+    public void removePropertyChangeListener(String property, PropertyChangeListener listener);
+
     /**
      * @return the GEF graphmodel for this diagram
      * @see org.tigris.gef.base.Diagram#getGraphModel()
      */
-    public GraphModel getGraphModel();
-    
+    public GraphModel<?, ?, ?> getGraphModel();
+
     /**
      * @return the GEF LayerPerspective of this diagram
      * @see org.tigris.gef.base.Diagram#getLayer()
      */
     public LayerPerspective getLayer();
-    
+
     /**
      * @param figures list of Figures to check for in diagram
      * @return count of figures contained in this diagram
      * @see org.tigris.gef.base.Diagram#countContained(List)
      */
-    public int countContained(List figures);
-    
+    public int countContained(List<?> figures);
+
     /**
      * @param o The object which owns the fig
      * @return the corresponding fig
      * @see org.tigris.gef.base.Diagram#presentationFor(Object)
      */
     public Fig presentationFor(Object o);
-    
+
     /**
      * @param f Fig to be added
      * @see org.tigris.gef.base.Diagram#add(Fig)
      */
     public void add(Fig f);
-    
+
     /**
      * Used by "argo.tee".
      * 
@@ -369,24 +365,25 @@ public interface ArgoDiagram extends ArgoNotationEventListener,
      * @see org.tigris.gef.base.Diagram#getName()
      */
     public String getName();
-    
+
     /**
      * Perform any pre-save actions.
      * @see org.tigris.gef.base.Diagram#preSave()
      */
     public void preSave();
-    
+
     /**
      * Perform any post-save actions.
      * @see org.tigris.gef.base.Diagram#postSave()
      */
     public void postSave();
-    
+
     /**
      * Perform any post-load actions.
      * @see org.tigris.gef.base.Diagram#postLoad()
      */
     public void postLoad();
+
     /////////////////// End GEF methods ////////////////////////
 
 }

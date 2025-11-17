@@ -39,7 +39,11 @@
 package org.argouml.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
@@ -58,45 +62,63 @@ import org.argouml.application.helpers.ResourceLoaderWrapper;
 class SplashPanel extends JPanel {
 
     private ImageIcon splashImage = null;
-    
+
+    private static final long serialVersionUID = 1L;
+
     /**
      * The constructor.
      * 
      * @param iconName the name of the image to be shown
      */
     public SplashPanel(String iconName) {
-	super();
-	splashImage =
-	    ResourceLoaderWrapper.lookupIconResource(iconName);
+        super();
 
-	JLabel splashLabel = new JLabel("", SwingConstants.LEFT) {
+        splashImage = ResourceLoaderWrapper.lookupIconResource(iconName);
 
-	    /**
-             * The following values were determined experimentally:
+        JLabel splashLabel = new JLabel("", SwingConstants.LEFT) {
+
+            private static final long serialVersionUID = 1L;
+
+            private final Font FONT = new Font("Segoe UI", Font.BOLD, 14);
+
+            // 4A575F new, 595959 legacy
+            private final Color COLOR = new Color(0x595959);
+
+            /**
+             * The following values were determined experimentally: 
              * left margin 10, top margin 18.
              * 
-	     * @see javax.swing.JComponent#paint(java.awt.Graphics)
-	     */
-	    public void paint(Graphics g) {
-	        super.paint(g);
-	        g.drawString("v" + ApplicationVersion.getVersion(), 
-	                getInsets().left + 10, getInsets().top + 18);
-	    }
-	    
+             * @see javax.swing.JComponent#paint(java.awt.Graphics)
+             */
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+
+                Graphics2D g2d = (Graphics2D)g;
+                    RenderingHints rh = new RenderingHints(null);
+                    rh.put(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    rh.put(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                    g2d.setRenderingHints(rh);
+
+                g2d.setFont(FONT);
+                g2d.setColor(COLOR);
+                g2d.drawString("v" + ApplicationVersion.getVersion()+"a", getInsets().left + 10, getInsets().top + 18);
+            }
+
         };
-        
+
         if (splashImage != null) {
-	    splashLabel.setIcon(splashImage);
-	}
-	setLayout(new BorderLayout(0, 0));
-	add(splashLabel, BorderLayout.CENTER);
+            splashLabel.setIcon(splashImage);
+        }
+        setLayout(new BorderLayout(0, 0));
+        add(splashLabel, BorderLayout.CENTER);
     }
 
     /**
      * @return the image of the splash
      */
     public ImageIcon getImage() {
-	return splashImage;
+        return splashImage;
     }
 
 } /* end class SplashPanel */

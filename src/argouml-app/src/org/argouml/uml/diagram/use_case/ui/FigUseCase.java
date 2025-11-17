@@ -130,7 +130,9 @@ public class FigUseCase extends FigCompartmentBox {
      * The Fig for the extensionPoints compartment (if any).
      */
     private FigExtensionPointsCompartment extensionPointsFigCompartment;
-    
+
+    private static final long serialVersionUID = 1L;
+
     /**
      * Initialization which is common to multiple constructors.<p>
      * 
@@ -219,6 +221,7 @@ public class FigUseCase extends FigCompartmentBox {
      *
      * @return    A collection of menu items
      */
+    @SuppressWarnings({ "rawtypes", "unchecked" })
     @Override
     public Vector getPopUpActions(MouseEvent me) {
         /* Check if multiple items are selected: */
@@ -254,7 +257,7 @@ public class FigUseCase extends FigCompartmentBox {
     @Override
     protected ArgoJMenu buildShowPopUp() {
         ArgoJMenu showMenu = super.buildShowPopUp();
-        Iterator i = ActionCompartmentDisplay.getActions().iterator();
+        Iterator<?> i = ActionCompartmentDisplay.getActions().iterator();
         while (i.hasNext()) {
             showMenu.add((Action) i.next());
         }
@@ -266,6 +269,7 @@ public class FigUseCase extends FigCompartmentBox {
      * @return the class name and bounds together with compartment
      * visibility.
      */
+    @SuppressWarnings("deprecation")
     @Override
     public String classNameAndBounds() {
         return super.classNameAndBounds()
@@ -454,6 +458,9 @@ public class FigUseCase extends FigCompartmentBox {
      *   removed, since it was taken over by GEF.
      */
     public static class FigMyCircle extends FigCircle {
+
+        private static final long serialVersionUID = 1L;
+
         /**
          * Constructor just invokes the parent constructor.<p>
          *
@@ -471,9 +478,7 @@ public class FigUseCase extends FigCompartmentBox {
          *
          * @param fColor  Fill colour of the fig.
          */
-        public FigMyCircle(int x, int y, int w, int h,
-			   Color lColor,
-			   Color fColor) {
+        public FigMyCircle(int x, int y, int w, int h, Color lColor, Color fColor) {
             super(x, y, w, h, lColor, fColor);
         }
 
@@ -509,16 +514,14 @@ public class FigUseCase extends FigCompartmentBox {
          */
         @Override
         public Point connectionPoint(Point anotherPt) {
-            double rx = _w / 2;
-            double ry = _h / 2;
-            double dx = anotherPt.x - (_x + rx);
-            double dy = anotherPt.y - (_y + ry);
+            double rx = getWidth() / 2;
+            double ry = getHeight() / 2;
+            double dx = anotherPt.x - (getX() + rx);
+            double dy = anotherPt.y - (getY() + ry);
             double dd = ry * ry * dx * dx + rx * rx * dy * dy;
             double mu = rx * ry / Math.sqrt(dd);
 
-            Point res =
-		new Point((int) (mu * dx + _x + rx),
-			  (int) (mu * dy + _y + ry));
+            Point res = new Point((int) (mu * dx + getX() + rx), (int) (mu * dy + getY() + ry));
             return res;
         }
 

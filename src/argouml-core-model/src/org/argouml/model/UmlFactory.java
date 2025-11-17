@@ -46,6 +46,7 @@ import java.util.Collection;
  * The interface for the UmlFactory.
  */
 public interface UmlFactory {
+
     /**
      * Creates a UML model element of the given type and uses
      * this to connect two other existing UML model elements.

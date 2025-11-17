@@ -51,17 +51,22 @@ import org.tigris.gef.presentation.FigText;
 // TODO: We really want this class to have package scope however the reflection
 // used to process PGML.tee forces this to be public. I don't understand why.
 // Is there a way around this?
+/**
+ * 
+ *
+ */
 public class FigHead extends ArgoFigGroup  {
-    
+
     private FigText nameFig;
     private Fig stereotypeFig;
     private FigRect rectFig;
 
     static final int DEFAULT_WIDTH = 150;
     static final int DEFAULT_HEIGHT = 50;
-    
-    FigHead(Object owner, DiagramSettings settings, Fig stereotypeFigure,
-            FigText nameFigure) {
+
+    private static final long serialVersionUID = 1L;
+
+    FigHead(Object owner, DiagramSettings settings, Fig stereotypeFigure, FigText nameFigure) {
         super(owner, settings);
         initialize(stereotypeFigure, nameFigure);
     }
@@ -102,17 +107,15 @@ public class FigHead extends ArgoFigGroup  {
         }
 
         nameFig.setBounds(x, yy, w, nameFig.getHeight());
-        _x = x;
-        _y = y;
-        _w = w;
-        _h = h;
+
+        this.setBoundsNoEvent(x, y, w, h);
     }
 
     @Override
     public Dimension getMinimumSize() {
         return new Dimension(getMinimumWidth(), getMinimumHeight());
     }
-    
+
     int getMinimumHeight() {
         int h = stereotypeFig.getMinimumSize().height
         // TODO: Move the magic number 4 to a descriptive constant
@@ -122,7 +125,7 @@ public class FigHead extends ArgoFigGroup  {
         }
         return h;
     }
-    
+
     int getMinimumWidth() {
         int minWidth = 50;
         if (minWidth < stereotypeFig.getMinimumSize().width) {
@@ -133,29 +136,30 @@ public class FigHead extends ArgoFigGroup  {
         }
         return minWidth;
     }
-    
+
     @Override
-    public void setFilled (boolean filled) {
+    public void setFilled(boolean filled) {
         rectFig.setFilled(filled);
     }
-    
+
     @Override
     public void setLineWidth(int w) {
         rectFig.setLineWidth(w);
     }
-    
+
     @Override
     public void setFillColor(Color c) {
         rectFig.setFillColor(c);
     }
-    
+
     @Override
     public Color getFillColor() {
         return rectFig.getFillColor();
     }
-    
+
     @Override
     public void setLineColor(Color c) {
         rectFig.setLineColor(c);
     }
+
 }

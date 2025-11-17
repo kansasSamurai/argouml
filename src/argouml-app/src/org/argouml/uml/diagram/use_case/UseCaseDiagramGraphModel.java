@@ -51,22 +51,23 @@ import java.util.logging.Logger;
 import org.argouml.model.Model;
 import org.argouml.uml.CommentEdge;
 import org.argouml.uml.diagram.UMLMutableGraphSupport;
+import org.tigris.gef.graph.GraphEdge;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 
 /**
  * This class defines a bridge between the UML meta-model
- * representation of the design and the GraphModel interface used by
- * GEF.<p>
- *
+ * representation of the design and the GraphModel interface used by GEF.
+ * <p>
  * This class handles only UML Use Case Diagrams.<p>
  */
-public class UseCaseDiagramGraphModel
-        extends UMLMutableGraphSupport
+@SuppressWarnings({ "unchecked", "rawtypes" })
+public class UseCaseDiagramGraphModel extends UMLMutableGraphSupport
         implements VetoableChangeListener {
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(UseCaseDiagramGraphModel.class.getName());
+
+    private static final Logger LOG = Logger.getLogger(UseCaseDiagramGraphModel.class.getName());
+
+    private static final long serialVersionUID = -8516841965639203796L;
 
     ///////////////////////////////////////////////////////////////////////////
     //
@@ -75,58 +76,49 @@ public class UseCaseDiagramGraphModel
     ///////////////////////////////////////////////////////////////////////////
 
     /**
-     * Return all ports on a node or edge supplied as argument.<p>
-     *
+     * Return all ports on a node or edge supplied as argument.
+     * <p>
      * The only objects on our diagram that have any ports are use
-     * cases and actors, and they each have one - themself.<p>
+     * cases and actors, and they each have one - themself.
      *
      * @param nodeOrEdge  A model element, for whom the list of ports is
      *                    wanted.
      *
      * @return            A List of the ports found.
      */
-    public List getPorts(Object nodeOrEdge) {
-        if (Model.getFacade().isAActor(nodeOrEdge)) {
-            List result = new ArrayList();
-            result.add(nodeOrEdge);
-            return result;
-        } else if (Model.getFacade().isAUseCase(nodeOrEdge)) {
-            List result = new ArrayList();
-            result.add(nodeOrEdge);
-            return result;
-        }
-
-        return Collections.EMPTY_LIST;
+    @Override
+    public List<NetPort> getPorts(Object nodeOrEdge) {
+        return getNodePorts((NetNode) nodeOrEdge);
     }
 
-
     /**
-     * Return the node or edge that owns the given port.<p>
-     *
-     * In our implementation the only objects with ports, use
-     * themselves as the port, so are there own owner.<p>
+     * Return the node or edge that owns the given port.
+     * <p>
+     * In our implementation, the only objects with ports use
+     * themselves as the port so they are their own owner.
      *
      * @param port  The port, whose owner is wanted.
      *
      * @return      The owner of the port.
      */
-    public Object getOwner(Object port) {
-        return port;
+    @Override
+    public NetNode getOwner(NetPort port) {
+        return port.getParentNode(); // 0.14 need to test this because it used to return the port object itself
     }
 
-
     /**
-     * Return all edges going to given port.<p>
-     *
+     * Return all edges going to given port.
+     * <p>
      * The only objects with ports on the use case diagram are actors
      * and use cases.  In each case we find the attached association
-     * ends, and build a list of them as the incoming ports.<p>
+     * ends, and build a list of them as the incoming ports.
      *
      * @param port  The port for which we want to know the incoming edges.
      *
      * @return      A list of objects which are the incoming edges.
      */
-    public List getInEdges(Object port) {
+    @Override
+    public List<GraphEdge> getInEdges(NetPort port) {
         if (Model.getFacade().isAActor(port)
                 || Model.getFacade().isAUseCase(port)) {
             List result = new ArrayList();
@@ -155,8 +147,9 @@ public class UseCaseDiagramGraphModel
      * @return      A list of objects which are the outgoing edges. Currently
      *              return the empty list.
      */
-    public List getOutEdges(Object port) {
-        return Collections.EMPTY_LIST;
+    @Override
+    public List<GraphEdge> getOutEdges(NetPort port) {
+        return Collections.emptyList();
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -182,7 +175,7 @@ public class UseCaseDiagramGraphModel
      *              this graph, <code>false</code> otherwise.
      */
     @Override
-    public boolean canAddNode(Object node) {
+    public boolean canAddNode(NetNode node) {
         if (Model.getFacade().isAAssociation(node)
                 && !Model.getFacade().isANaryAssociation(node)) {
             // A binary association is not a node so reject.
@@ -192,8 +185,8 @@ public class UseCaseDiagramGraphModel
             return true;
         }
         if (containsNode(node)) {
-	    return false;
-	}
+            return false;
+        }
         return Model.getFacade().isAActor(node)
             || Model.getFacade().isAUseCase(node)
             || Model.getFacade().isAPackage(node);
@@ -217,7 +210,7 @@ public class UseCaseDiagramGraphModel
      *              this graph, <code>false</code> otherwise.
      */
     @Override
-    public boolean canAddEdge(Object edge)  {
+    public boolean canAddEdge(GraphEdge edge)  {
         if (edge == null) {
             return false;
         }
@@ -290,16 +283,16 @@ public class UseCaseDiagramGraphModel
             return false;
         }
 
-        if (!containsNode(sourceModelElement)
-                && !containsEdge(sourceModelElement)) {
+        if (!containsNode((NetNode) sourceModelElement)
+                && !containsEdge((GraphEdge) sourceModelElement)) {
             LOG.log(Level.SEVERE,
                     "Edge rejected. Its source end is attached to "
                     + sourceModelElement
                     + " but this is not in the graph model");
             return false;
         }
-        if (!containsNode(destModelElement)
-                && !containsEdge(destModelElement)) {
+        if (!containsNode((NetNode) destModelElement)
+                && !containsEdge((GraphEdge) destModelElement)) {
             LOG.log(Level.SEVERE,
                     "Edge rejected. Its destination end is attached to "
                     + destModelElement
@@ -329,20 +322,18 @@ public class UseCaseDiagramGraphModel
      * @param node  The node to be added to the graph.
      */
     @Override
-    public void addNode(Object node) {
+    public void addNode(NetNode node) {
 
         LOG.log(Level.FINE, "adding usecase node");
 
-        // Give up if we are already on the graph. This is a bit inconistent
-        // with canAddNode above.
-
+        // Give up if we are already on the graph. 
+        // This is a bit inconsistent with canAddNode above.
         if (!canAddNode(node)) {
             return;
         }
 
         // Add the node, check that it is an actor or use case and add it to
         // the model namespace.
-
         getNodes().add(node);
 
         if (Model.getFacade().isAUMLElement(node)
@@ -351,7 +342,6 @@ public class UseCaseDiagramGraphModel
         }
 
         // Tell GEF its changed
-
         fireNodeAdded(node);
     }
 
@@ -371,7 +361,7 @@ public class UseCaseDiagramGraphModel
      * @param edge  The edge to be added to the graph.
      */
     @Override
-    public void addEdge(Object edge) {
+    public void addEdge(GraphEdge edge) {
         if (edge == null) {
             throw new IllegalArgumentException("Cannot add a null edge");
         }
@@ -400,7 +390,6 @@ public class UseCaseDiagramGraphModel
         }
 
         // Tell GEF
-
         fireEdgeAdded(edge);
     }
 
@@ -418,20 +407,19 @@ public class UseCaseDiagramGraphModel
      * @param node  The node whose edges are to be added.
      */
     @Override
-    public void addNodeRelatedEdges(Object node) {
+    public void addNodeRelatedEdges(NetNode node) {
         super.addNodeRelatedEdges(node);
 
         if (Model.getFacade().isAUseCase(node)) {
             List relations = new ArrayList();
-
             relations.addAll(Model.getFacade().getIncludes(node));
             relations.addAll(Model.getFacade().getIncluders(node));
             relations.addAll(Model.getFacade().getExtends(node));
             relations.addAll(Model.getFacade().getExtenders(node));
 
             for (Object relation : relations) {
-                if (canAddEdge(relation)) {
-                    addEdge(relation);
+                if (canAddEdge((GraphEdge) relation)) {
+                    addEdge((GraphEdge) relation);
                 }
             }
         }
@@ -439,8 +427,8 @@ public class UseCaseDiagramGraphModel
         if (Model.getFacade().isAClassifier(node)) {
             Collection ends = Model.getFacade().getAssociationEnds(node);
             for (Object ae : ends) {
-                if (canAddEdge(Model.getFacade().getAssociation(ae))) {
-                    addEdge(Model.getFacade().getAssociation(ae));
+                if (canAddEdge((GraphEdge) Model.getFacade().getAssociation(ae))) {
+                    addEdge((GraphEdge) Model.getFacade().getAssociation(ae));
                 }
             }
         }
@@ -448,14 +436,14 @@ public class UseCaseDiagramGraphModel
         if (Model.getFacade().isAGeneralizableElement(node)) {
             Collection gn = Model.getFacade().getGeneralizations(node);
             for (Object g : gn) {
-                if (canAddEdge(g)) {
-                    addEdge(g);
+                if (canAddEdge((GraphEdge) g)) {
+                    addEdge((GraphEdge) g);
                 }
             }
             Collection sp = Model.getFacade().getSpecializations(node);
             for (Object s : sp) {
-                if (canAddEdge(s)) {
-                    addEdge(s);
+                if (canAddEdge((GraphEdge) s)) {
+                    addEdge((GraphEdge) s);
                 }
             }
         }
@@ -467,8 +455,8 @@ public class UseCaseDiagramGraphModel
             dependencies.addAll(Model.getFacade().getSupplierDependencies(node));
 
             for (Object dependency : dependencies) {
-                if (canAddEdge(dependency)) {
-                    addEdge(dependency);
+                if (canAddEdge((GraphEdge) dependency)) {
+                    addEdge((GraphEdge) dependency);
                 }
             }
         }
@@ -495,19 +483,47 @@ public class UseCaseDiagramGraphModel
      *               ports. <code>false</code> otherwise.
      */
     @Override
-    public boolean canConnect(Object fromP, Object toP) {
+    public boolean canConnect(NetPort fromP, NetPort toP) {
 
-        // Suggest that actors may not connect (see JavaDoc comment about
-        // this).
-
+        // Suggest that actors may not connect (see JavaDoc comment about this).
         if (Model.getFacade().isAActor(fromP)
                 && Model.getFacade().isAActor(toP)) {
             return false;
         }
 
         // Everything else is OK
-
         return true;
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    //
+    // 0.14 interface additions (need to test all of these)
+    //
+    ///////////////////////////////////////////////////////////////////////////
+
+    @Override
+    public void changeConnectedNode(NetNode newNode, NetNode oldNode, GraphEdge edge, boolean isSource) {
+        super.changeConnectedNode(newNode, oldNode, null, isSource);
+    }
+
+    @Override
+    public List<NetPort> getNodePorts(NetNode node) {
+        if (Model.getFacade().isAActor(node)) {
+            List result = new ArrayList();
+            result.add(node);
+            return result;
+        } else if (Model.getFacade().isAUseCase(node)) {
+            List result = new ArrayList();
+            result.add(node);
+            return result;
+        }
+
+        return Collections.EMPTY_LIST;
+    }
+
+    @Override
+    public List<NetPort> getEdgePorts(GraphEdge nodeOrEdge) {
+        return Collections.EMPTY_LIST;
     }
 
 
@@ -550,19 +566,16 @@ public class UseCaseDiagramGraphModel
 
                 LOG.log(Level.FINE, "model removed {0}", me);
 
-                // Remove a node
-
-                if ((Model.getFacade().isAActor(me))
-		    || (Model.getFacade().isAUseCase(me))) {
-
-                    removeNode(me);
+                if ((Model.getFacade().isAActor(me)) || (Model.getFacade().isAUseCase(me))) {
+                    // Remove a node
+                    removeNode((NetNode) me);
                 } else if ((Model.getFacade().isAAssociation(me))
-			 || (Model.getFacade().isAGeneralization(me))
-			 || (Model.getFacade().isAExtend(me))
-			 || (Model.getFacade().isAInclude(me))
-			 || (Model.getFacade().isADependency(me))) {
+                     || (Model.getFacade().isAGeneralization(me))
+                     || (Model.getFacade().isAExtend(me))
+                     || (Model.getFacade().isAInclude(me))
+                     || (Model.getFacade().isADependency(me))) {
                     // Remove an edge
-                    removeEdge(me);
+                    removeEdge((GraphEdge) me);
                 }
             } else {
                 // Something was added - nothing for us to worry about
@@ -570,10 +583,5 @@ public class UseCaseDiagramGraphModel
             }
         }
     }
-
-    /**
-     * The UID.
-     */
-    static final long serialVersionUID = -8516841965639203796L;
 
 }

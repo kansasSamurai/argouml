@@ -50,23 +50,24 @@ import java.util.logging.Logger;
 import org.argouml.model.Model;
 import org.argouml.uml.CommentEdge;
 import org.argouml.uml.diagram.UMLMutableGraphSupport;
+import org.tigris.gef.graph.GraphEdge;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 
 /**
  * This class defines a bridge between the UML meta-model
- * representation of the design and the GraphModel interface used by
- * GEF.<p>
- *
+ * representation of the design and the GraphModel interface used by GEF.
+ * <p>
  * This class handles only UML Deployment Diagrams.<p>
  *
  */
-public class DeploymentDiagramGraphModel
-    extends UMLMutableGraphSupport
+@SuppressWarnings({ "unchecked", "rawtypes" })
+public class DeploymentDiagramGraphModel extends UMLMutableGraphSupport
     implements VetoableChangeListener {
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-            Logger.getLogger(DeploymentDiagramGraphModel.class.getName());
+
+    private static final Logger LOG = Logger.getLogger(DeploymentDiagramGraphModel.class.getName());
+
+    static final long serialVersionUID = 1003748292917485298L;
 
     ////////////////////////////////////////////////////////////////
     // GraphModel implementation
@@ -75,98 +76,116 @@ public class DeploymentDiagramGraphModel
     /*
      * @see org.tigris.gef.graph.GraphModel#getPorts(java.lang.Object)
      */
-    public List getPorts(Object nodeOrEdge) {
-        List res = new ArrayList();
+    @Override
+    public List<NetPort> getPorts(Object nodeOrEdge) {
+        final List<NetPort> res = new ArrayList<>();
         if (Model.getFacade().isANode(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
         if (Model.getFacade().isANodeInstance(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
-
         if (Model.getFacade().isAComponent(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
         if (Model.getFacade().isAComponentInstance(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
         if (Model.getFacade().isAClass(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
         if (Model.getFacade().isAInterface(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
         if (Model.getFacade().isAObject(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
+
         return res;
+    }
+
+    @Override
+    public List<NetPort> getNodePorts(NetNode node) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public List<NetPort> getEdgePorts(GraphEdge nodeOrEdge) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public void changeConnectedNode(NetNode newNode, NetNode oldNode, GraphEdge edge, boolean isSource) {
+        
     }
 
     /*
      * @see org.tigris.gef.graph.BaseGraphModel#getOwner(java.lang.Object)
      */
-    public Object getOwner(Object port) {
-        return port;
+    @Override
+    public NetNode getOwner(NetPort port) {
+        return port.getParentNode(); // 0.14 need to test this because it used to return the port object itself
     }
-
 
     /*
      * @see org.tigris.gef.graph.GraphModel#getInEdges(java.lang.Object)
      */
-    public List getInEdges(Object port) {
-        List res = new ArrayList();
+    @Override
+    public List<GraphEdge> getInEdges(NetPort port) {
+        final List<GraphEdge> res = new ArrayList<>();
         if (Model.getFacade().isANode(port)) {
-            Collection ends = Model.getFacade().getAssociationEnds(port);
+            Collection<GraphEdge> ends = Model.getFacade().getAssociationEnds(port);
             if (ends == null) {
-                return Collections.EMPTY_LIST;
+                return Collections.emptyList();
             }
             for (Object end : ends) {
-                res.add(Model.getFacade().getAssociation(end));
+                res.add((GraphEdge) Model.getFacade().getAssociation(end));
             }
         }
         if (Model.getFacade().isANodeInstance(port)) {
             Object noi = port;
-            Collection ends = Model.getFacade().getLinkEnds(noi);
+            Collection<GraphEdge> ends = Model.getFacade().getLinkEnds(noi);
             res.addAll(ends);
         }
         if (Model.getFacade().isAComponent(port)) {
-            Collection ends = Model.getFacade().getAssociationEnds(port);
+            Collection<GraphEdge> ends = Model.getFacade().getAssociationEnds(port);
             if (ends == null) {
-                return Collections.EMPTY_LIST;
+                return Collections.emptyList();
             }
             for (Object end : ends) {
-                res.add(Model.getFacade().getAssociation(end));
+                res.add((GraphEdge) Model.getFacade().getAssociation(end));
             }
         }
         if (Model.getFacade().isAComponentInstance(port)) {
             Object coi = port;
-            Collection ends = Model.getFacade().getLinkEnds(coi);
+            Collection<GraphEdge> ends = Model.getFacade().getLinkEnds(coi);
             res.addAll(ends);
         }
         if (Model.getFacade().isAClass(port)) {
-            Collection ends = Model.getFacade().getAssociationEnds(port);
+            Collection<GraphEdge> ends = Model.getFacade().getAssociationEnds(port);
             if (ends == null) {
-                return Collections.EMPTY_LIST;
+                return Collections.emptyList();
             }
             for (Object end : ends) {
-                res.add(Model.getFacade().getAssociation(end));
+                res.add((GraphEdge) Model.getFacade().getAssociation(end));
             }
         }
         if (Model.getFacade().isAInterface(port)) {
-            Collection ends = Model.getFacade().getAssociationEnds(port);
+            Collection<GraphEdge> ends = Model.getFacade().getAssociationEnds(port);
             if (ends == null) {
-                return Collections.EMPTY_LIST;
+                return Collections.emptyList();
             }
             for (Object end : ends) {
-                res.add(Model.getFacade().getAssociation(end));
+                res.add((GraphEdge) Model.getFacade().getAssociation(end));
             }
         }
         if (Model.getFacade().isAObject(port)) {
             Object clo = port;
-            Collection ends = Model.getFacade().getLinkEnds(clo);
+            Collection<GraphEdge> ends = Model.getFacade().getLinkEnds(clo);
             res.addAll(ends);
         }
-
 
         return res;
     }
@@ -174,8 +193,9 @@ public class DeploymentDiagramGraphModel
     /*
      * @see org.tigris.gef.graph.GraphModel#getOutEdges(java.lang.Object)
      */
-    public List getOutEdges(Object port) {
-        return Collections.EMPTY_LIST; // TODO:?
+    @Override
+    public List<GraphEdge> getOutEdges(NetPort port) {
+        return Collections.emptyList();
     }
 
     ////////////////////////////////////////////////////////////////
@@ -185,7 +205,7 @@ public class DeploymentDiagramGraphModel
      * @see org.tigris.gef.graph.MutableGraphModel#canAddNode(java.lang.Object)
      */
     @Override
-    public boolean canAddNode(Object node) {
+    public boolean canAddNode(NetNode node) {
         if (node == null) {
             return false;
         }
@@ -198,12 +218,11 @@ public class DeploymentDiagramGraphModel
             return false;
         }
         if (Model.getFacade().isAAssociation(node)) {
-            Collection ends = Model.getFacade().getConnections(node);
+            Collection<GraphEdge> ends = Model.getFacade().getConnections(node);
             boolean canAdd = true;
             for (Object end : ends) {
-                Object classifier =
-                        Model.getFacade().getClassifier(end);
-                if (!containsNode(classifier)) {
+                Object classifier = Model.getFacade().getClassifier(end);
+                if (!containsNode((NetNode) classifier)) {
                     canAdd = false;
                     break;
                 }
@@ -224,7 +243,7 @@ public class DeploymentDiagramGraphModel
      * @see org.tigris.gef.graph.MutableGraphModel#canAddEdge(java.lang.Object)
      */
     @Override
-    public boolean canAddEdge(Object edge)  {
+    public boolean canAddEdge(GraphEdge edge)  {
         if (edge == null) {
             return false;
         }
@@ -241,15 +260,14 @@ public class DeploymentDiagramGraphModel
 
             return (end0 != null
                     && end1 != null
-                    && (containsEdge(end0) || containsNode(end0))
-                    && containsNode(end1));
+                    && (containsEdge((GraphEdge) end0) || containsNode((NetNode) end0))
+                    && containsNode((NetNode) end1));
         } else if (Model.getFacade().isARelationship(edge)) {
             end0 = Model.getCoreHelper().getSource(edge);
             end1 = Model.getCoreHelper().getDestination(edge);
         } else if (Model.getFacade().isALink(edge)) {
             end0 = Model.getCommonBehaviorHelper().getSource(edge);
-            end1 =
-                    Model.getCommonBehaviorHelper().getDestination(edge);
+            end1 = Model.getCommonBehaviorHelper().getDestination(edge);
         } else if (edge instanceof CommentEdge) {
             end0 = ((CommentEdge) edge).getSource();
             end1 = ((CommentEdge) edge).getDestination();
@@ -263,15 +281,15 @@ public class DeploymentDiagramGraphModel
             return false;
         }
 
-        if (!containsNode(end0)
-                && !containsEdge(end0)) {
+        if (!containsNode((NetNode) end0)
+                && !containsEdge((GraphEdge) end0)) {
             LOG.log(Level.SEVERE, "Edge rejected. Its source end is attached to "
                     + end0
                     + " but this is not in the graph model");
             return false;
         }
-        if (!containsNode(end1)
-                && !containsEdge(end1)) {
+        if (!containsNode((NetNode) end1)
+                && !containsEdge((GraphEdge) end1)) {
             LOG.log(Level.SEVERE, "Edge rejected. Its destination end is attached to "
                     + end1
                     + " but this is not in the graph model");
@@ -286,7 +304,7 @@ public class DeploymentDiagramGraphModel
      * @see org.tigris.gef.graph.MutableGraphModel#addNode(java.lang.Object)
      */
     @Override
-    public void addNode(Object node) {
+    public void addNode(NetNode node) {
         LOG.log(Level.FINE, "adding class node!!");
         if (!canAddNode(node)) {
             return;
@@ -305,7 +323,7 @@ public class DeploymentDiagramGraphModel
      * @see org.tigris.gef.graph.MutableGraphModel#addEdge(java.lang.Object)
      */
     @Override
-    public void addEdge(Object edge) {
+    public void addEdge(GraphEdge edge) {
         LOG.log(Level.FINE, "adding class edge!!!!!!");
         if (!canAddEdge(edge)) {
             return;
@@ -323,7 +341,7 @@ public class DeploymentDiagramGraphModel
      * @see org.tigris.gef.graph.MutableGraphModel#addNodeRelatedEdges(java.lang.Object)
      */
     @Override
-    public void addNodeRelatedEdges(Object node) {
+    public void addNodeRelatedEdges(NetNode node) {
         super.addNodeRelatedEdges(node);
 
         if (Model.getFacade().isAClassifier(node)) {
@@ -331,8 +349,8 @@ public class DeploymentDiagramGraphModel
             for (Object ae : ends) {
                 if (!Model.getFacade().isANaryAssociation(
                         Model.getFacade().getAssociation(ae))
-                        && canAddEdge(Model.getFacade().getAssociation(ae))) {
-                    addEdge(Model.getFacade().getAssociation(ae));
+                        && canAddEdge((GraphEdge) Model.getFacade().getAssociation(ae))) {
+                    addEdge((GraphEdge) Model.getFacade().getAssociation(ae));
                 }
                 return;
             }
@@ -340,8 +358,8 @@ public class DeploymentDiagramGraphModel
         if (Model.getFacade().isAAssociation(node)) {
             Collection ends = Model.getFacade().getConnections(node);
             for (Object associationEnd : ends) {
-                if (canAddEdge(associationEnd)) {
-                    addEdge(associationEnd);
+                if (canAddEdge((GraphEdge) associationEnd)) {
+                    addEdge((GraphEdge) associationEnd);
                 }
             }
         }
@@ -349,8 +367,8 @@ public class DeploymentDiagramGraphModel
             Collection ends = Model.getFacade().getLinkEnds(node);
             for (Object end : ends) {
                 Object link = Model.getFacade().getLink(end);
-                if (canAddEdge(link)) {
-                    addEdge(link);
+                if (canAddEdge((GraphEdge) link)) {
+                    addEdge((GraphEdge) link);
                 }
                 return;
             }
@@ -360,16 +378,16 @@ public class DeploymentDiagramGraphModel
                 Model.getFacade().getGeneralizations(node);
 
             for (Object generalization : generalizations) {
-                if (canAddEdge(generalization)) {
-                    addEdge(generalization);
+                if (canAddEdge((GraphEdge) generalization)) {
+                    addEdge((GraphEdge) generalization);
                 }
                 return;
             }
             Collection specializations =
                 Model.getFacade().getSpecializations(node);
             for (Object specialization : specializations) {
-                if (canAddEdge(specialization)) {
-                    addEdge(specialization);
+                if (canAddEdge((GraphEdge) specialization)) {
+                    addEdge((GraphEdge) specialization);
                 }
                 return;
             }
@@ -379,8 +397,8 @@ public class DeploymentDiagramGraphModel
                 new ArrayList(Model.getFacade().getClientDependencies(node));
             dependencies.addAll(Model.getFacade().getSupplierDependencies(node));
             for (Object dependency : dependencies) {
-                if (canAddEdge(dependency)) {
-                    addEdge(dependency);
+                if (canAddEdge((GraphEdge) dependency)) {
+                    addEdge((GraphEdge) dependency);
                 }
                 return;
             }
@@ -399,44 +417,39 @@ public class DeploymentDiagramGraphModel
             if (oldOwned.contains(eo)) {
                 LOG.log(Level.FINE, "model removed {0}", me);
                 if (Model.getFacade().isANode(me)) {
-                    removeNode(me);
+                    removeNode((NetNode) me);
                 }
                 if (Model.getFacade().isANodeInstance(me)) {
-                    removeNode(me);
+                    removeNode((NetNode) me);
                 }
                 if (Model.getFacade().isAComponent(me)) {
-                    removeNode(me);
+                    removeNode((NetNode) me);
                 }
                 if (Model.getFacade().isAComponentInstance(me)) {
-                    removeNode(me);
+                    removeNode((NetNode) me);
                 }
                 if (Model.getFacade().isAClass(me)) {
-                    removeNode(me);
+                    removeNode((NetNode) me);
                 }
                 if (Model.getFacade().isAInterface(me)) {
-                    removeNode(me);
+                    removeNode((NetNode) me);
                 }
                 if (Model.getFacade().isAObject(me)) {
-                    removeNode(me);
+                    removeNode((NetNode) me);
                 }
                 if (Model.getFacade().isAAssociation(me)) {
-                    removeEdge(me);
+                    removeEdge((GraphEdge) me);
                 }
                 if (Model.getFacade().isADependency(me)) {
-                    removeEdge(me);
+                    removeEdge((GraphEdge) me);
                 }
                 if (Model.getFacade().isALink(me)) {
-                    removeEdge(me);
+                    removeEdge((GraphEdge) me);
                 }
             } else {
                 LOG.log(Level.FINE, "model added {0}", me);
             }
         }
     }
-
-    /**
-     * The UID.
-     */
-    static final long serialVersionUID = 1003748292917485298L;
 
 }

@@ -13,17 +13,22 @@
 
 package org.argouml.deployment2.diagram;
 
+import org.tigris.gef.graph.GraphEdge;
+
 public class DeploymentDiagramGraphModel extends org.argouml.uml.diagram.deployment.DeploymentDiagramGraphModel {
+
+    private static final long serialVersionUID = 1L;
 
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#addEdge(java.lang.Object)
      */
     @Override
-    public void addEdge(Object edge) {
+    public void addEdge(GraphEdge edge) {
         if (!canAddEdge(edge)) {
             return;
         }
         getEdges().add(edge);
         fireEdgeAdded(edge);
     }
+
 }

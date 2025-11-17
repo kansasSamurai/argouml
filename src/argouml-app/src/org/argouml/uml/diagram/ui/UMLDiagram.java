@@ -72,8 +72,11 @@ import org.tigris.gef.base.ModeBroom;
 import org.tigris.gef.base.ModeCreatePolyEdge;
 import org.tigris.gef.base.ModePlace;
 import org.tigris.gef.base.ModeSelect;
+import org.tigris.gef.graph.GraphEdge;
 import org.tigris.gef.graph.GraphFactory;
 import org.tigris.gef.graph.GraphModel;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 import org.tigris.toolbar.ToolBarFactory;
 import org.tigris.toolbar.ToolBarManager;
 import org.tigris.toolbar.toolbutton.ToolButton;
@@ -107,12 +110,12 @@ import org.tigris.toolbar.toolbutton.ToolButton;
  * The "owner" is shown in the diagram's properties
  * panel as the "home model". <p>
  */
-public abstract class UMLDiagram
-    extends ArgoDiagramImpl
+public abstract class UMLDiagram extends ArgoDiagramImpl 
     implements Relocatable {
 
-    private static final Logger LOG =
-        Logger.getLogger(UMLDiagram.class.getName());
+    private static final Logger LOG = Logger.getLogger(UMLDiagram.class.getName());
+
+    private static final long serialVersionUID = 1L;
 
     /**
      * Tool to add a comment node.
@@ -126,7 +129,6 @@ public abstract class UMLDiagram
      */
     private static Action actionCommentLink =
         new RadioAction(new ActionSetAddCommentLinkMode());
-
 
     private static Action actionSelect =
         new ActionSetMode(ModeSelect.class, "button.select");
@@ -178,7 +180,6 @@ public abstract class UMLDiagram
      *             {@link #UMLDiagram(String, Object, GraphModel)} or another
      *             explicit constructor.
      */
-    @SuppressWarnings("deprecation")
     @Deprecated
     public UMLDiagram() {
         super();
@@ -226,7 +227,7 @@ public abstract class UMLDiagram
      * @param graphModel graph model to associate with diagram
      * @param ns the namespace which will "own" the diagram
      */
-    public UMLDiagram(String name, Object ns, GraphModel graphModel) {
+    public UMLDiagram(String name, Object ns, GraphModel<NetNode, GraphEdge, NetPort> graphModel) {
         super(name, graphModel, new LayerPerspective(name, graphModel));
         setNamespace(ns);
     }
@@ -236,7 +237,7 @@ public abstract class UMLDiagram
      *
      * @param graphModel graph model to associate with diagram
      */
-    public UMLDiagram(GraphModel graphModel) {
+    public UMLDiagram(GraphModel<NetNode, GraphEdge, NetPort> graphModel) {
         super("", graphModel, new LayerPerspective("", graphModel));
     }
 
@@ -504,10 +505,7 @@ public abstract class UMLDiagram
      * @param descr the description to give this action.
      * @return The action to create a new node.
      */
-    protected Action makeCreateDependencyAction(
-	    Class modeClass,
-	    Object metaType,
-	    String descr) {
+    protected Action makeCreateDependencyAction(Class<?> modeClass, Object metaType, String descr) {
         return new RadioAction(
             new ActionSetMode(modeClass, "edgeClass", metaType, descr));
     }
@@ -520,10 +518,10 @@ public abstract class UMLDiagram
     protected Action makeCreateGeneralizationAction() {
         return new RadioAction(
             new ActionSetMode(
-        	    ModeCreateGeneralization.class,
-        	    "edgeClass",
-        	    Model.getMetaTypes().getGeneralization(),
-        	    "button.new-generalization"));
+                ModeCreateGeneralization.class,
+                "edgeClass",
+                Model.getMetaTypes().getGeneralization(),
+                "button.new-generalization"));
     }
 
     /**
@@ -606,9 +604,16 @@ public abstract class UMLDiagram
 
     @Override
     public final void setProject(Project p) {
-	super.setProject(p);
-	UMLMutableGraphSupport gm = (UMLMutableGraphSupport) getGraphModel();
-	gm.setProject(p);
+        super.setProject(p);
+        getGraphModel().setProject(p);
+    }
+
+    /**
+     * 0.14 This should probably be added to an interface as well.
+     */
+    public UMLMutableGraphSupport getGraphModel() {
+        UMLMutableGraphSupport gm = (UMLMutableGraphSupport) super.getGraphModel();
+        return gm;
     }
 
     /**

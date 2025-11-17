@@ -55,10 +55,10 @@ import org.tigris.gef.presentation.FigGroup;
  *
  * @author Tom Morris <tfmorris@gmail.com>
  */
+@SuppressWarnings("serial")
 public abstract class ArgoFigGroup extends FigGroup implements ArgoFig {
 
-    private static final Logger LOG =
-        Logger.getLogger(ArgoFigGroup.class.getName());
+    private static final Logger LOG = Logger.getLogger(ArgoFigGroup.class.getName());
 
     // TODO: Make this final asap.
     private DiagramSettings settings;
@@ -71,6 +71,7 @@ public abstract class ArgoFigGroup extends FigGroup implements ArgoFig {
      */
     public ArgoFigGroup(Object owner, DiagramSettings renderSettings) {
         super();
+
         super.setOwner(owner);
         settings = renderSettings;
     }
@@ -83,7 +84,6 @@ public abstract class ArgoFigGroup extends FigGroup implements ArgoFig {
      * @param project the project
      * @deprecated
      */
-    @SuppressWarnings("deprecation")
     @Deprecated
     public void setProject(Project project) {
         throw new UnsupportedOperationException();
@@ -96,7 +96,6 @@ public abstract class ArgoFigGroup extends FigGroup implements ArgoFig {
      * @return the owning project
      * @see org.argouml.uml.diagram.ui.ArgoFig#getProject()
      */
-    @SuppressWarnings("deprecation")
     @Deprecated
     public Project getProject() {
         return ArgoFigUtil.getProject(this);

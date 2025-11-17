@@ -145,7 +145,8 @@ class SimpleStateTransformer implements Transformer {
 
 
             // This is not necessarily the current diagram!
-            Collection<Fig> figs = getProject().findAllPresentationsFor(getSource());
+            @SuppressWarnings("unchecked")
+            Collection<Fig> figs = (Collection<Fig>) getProject().findAllPresentationsFor(getSource());
 
             LOG.log(Level.FINE,
                     "Transformer found {0} representations (Figs).",

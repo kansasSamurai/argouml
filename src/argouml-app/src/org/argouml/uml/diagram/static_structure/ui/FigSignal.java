@@ -60,6 +60,8 @@ import org.tigris.gef.base.Selection;
  */
 public class FigSignal extends FigClassifierBox {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Construct a Fig representing a Signal.
      * 
@@ -81,8 +83,7 @@ public class FigSignal extends FigClassifierBox {
         /* The next line is needed so that we have the right dimension 
          * when drawing this Fig on the diagram by pressing down 
          * the mouse button, even before releasing the mouse button: */
-        getNameFig().setTopMargin(
-                getStereotypeFig().getMinimumSize().height);
+        getNameFig().setTopMargin(getStereotypeFig().getMinimumSize().height);
 
         addFig(getBigPort());
         addFig(getNameFig());
@@ -96,7 +97,7 @@ public class FigSignal extends FigClassifierBox {
         setFillColor(FILL_COLOR);
         setLineColor(LINE_COLOR);
         setLineWidth(LINE_WIDTH);
-        
+
         // by default, do not show operations nor attributes:
         FigCompartment ops = getCompartment(Model.getMetaTypes().getOperation());
         setCompartmentVisible(ops, false);
@@ -112,16 +113,17 @@ public class FigSignal extends FigClassifierBox {
         setBounds(getBounds());
         enableSizeChecking(true);
     }
-    
+
     @Override
     public Selection makeSelection() {
         return new SelectionSignal(this);
     }
 
     @Override
+    @SuppressWarnings("rawtypes")
     public Vector getPopUpActions(MouseEvent me) {
         Vector popUpActions = super.getPopUpActions(me);
-        
+
         // TODO: Do we have anything to add here?
 
         return popUpActions;

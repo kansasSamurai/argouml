@@ -62,6 +62,7 @@ import javax.swing.UIManager;
 import org.argouml.application.api.Argo;
 import org.argouml.application.api.CommandLineInterface;
 import org.argouml.application.security.ArgoAwtExceptionHandler;
+import org.argouml.bridge.GefUtil;
 import org.argouml.cognitive.AbstractCognitiveTranslator;
 import org.argouml.cognitive.Designer;
 import org.argouml.cognitive.checklist.ui.InitCheckListUI;
@@ -100,10 +101,10 @@ import org.argouml.util.logging.AwtExceptionHandler;
 import org.argouml.util.logging.SimpleTimer;
 
 /**
- * This is the main class for two of the types 
- * of ArgoUML application invocation: 
- * non-GUI command line and Swing GUI.<p>
- * 
+ * This is the main class for two of the types of ArgoUML application invocation: 
+ * 1) non-GUI command line, and 
+ * 2) Swing GUI.
+ * <p>
  * NOTE: Functionality which should be common to all types of application
  * invocation (e.g. extension modules to be loaded) should added to some
  * common class and <b>not</b> here.  Adding things here will cause behavior
@@ -239,7 +240,7 @@ public class Main {
             postLoadThead.start();
 
             LOG.log(Level.INFO, "\nprofile of load time ############");
-            for (Enumeration i = st.result(); i.hasMoreElements();) {
+            for (Enumeration<String> i = st.result(); i.hasMoreElements();) {
                 LOG.log(Level.INFO, "{0}", i.nextElement());
             }
             LOG.log(Level.INFO, "#################################\n");
@@ -280,7 +281,7 @@ public class Main {
 
         // Synchronize the startup directory
         String directory = Argo.getDirectory();
-        org.tigris.gef.base.Globals.setLastDirectory(directory);
+        GefUtil.setLastDirectory(directory);
 
         initVersion();
         initTranslator();
@@ -463,6 +464,7 @@ public class Main {
     }
 
 
+    @SuppressWarnings("deprecation")
     private static void openProject(SimpleTimer st, SplashScreen splash,
             ProjectBrowser pb, File fileToOpen) {
         if (splash != null) {
@@ -651,7 +653,7 @@ public class Main {
             }
 
             // Perform one command.
-            Class c;
+            Class<?> c;
             try {
                 c = Class.forName(commandName);
             } catch (ClassNotFoundException e) {
@@ -674,7 +676,6 @@ public class Main {
                         + " (IllegalAccessException)");
                 continue;
             }
-
 
             if (o == null || !(o instanceof CommandLineInterface)) {
                 System.out.println(commandName
@@ -707,22 +708,20 @@ public class Main {
      * setting the log configuration.
      */
     static {
-        File argoDir = new File(System.getProperty("user.home")
-                + File.separator + ".argouml");
+        File argoDir = new File(System.getProperty("user.home") + File.separator + ".argouml");
         if (!argoDir.exists()) {
             argoDir.mkdir();
         }
     }
 
     /**
-     * Install our security handlers,
-     * and do basic initialization of log4j.
-     *
+     * Install our security handlers, and do basic initialization of log4j.
+     * <p>
      * Log4j initialization must be done as
      * part of the main class initializer, so that
      * the log4j initialization is complete
      * before any other static initializers.
-     *
+     * <p>
      * Also installs a trap to "eat" certain SecurityExceptions.
      * Refer to {@link java.awt.EventDispatchThread} for details.
      */
@@ -734,18 +733,14 @@ public class Main {
          * NOTE: This is temporary and will go away in a "future" release
          * http://bugs.sun.com/bugdatabase/view_bug.do?bug_id=4714232
          */
-        System.setProperty(
-                "sun.awt.exception.handler",
-                ArgoAwtExceptionHandler.class.getName());
+        System.setProperty("sun.awt.exception.handler", ArgoAwtExceptionHandler.class.getName());
 
         /*
-         *  The string <code>log4j.configuration</code> is the
-         *  same string found in
+         *  The string <code>log4j.configuration</code> is the same string found in
          *  {@link org.apache.log4j.Configuration.DEFAULT_CONFIGURATION_FILE}
          *  but if we use the reference, then log4j configures itself
-         *  and clears the system property and we never know if it was
-         *  set.
-         *
+         *  and clears the system property and we never know if it was set.
+         *  <p>
          *  If it is set, then we let the static initializer in
          * {@link Argo} perform the initialization.
          */
@@ -787,6 +782,7 @@ public class Main {
 
     /**
      * Create and display a splash screen.
+     * 
      * @return the splash screen
      */
     private static SplashScreen initializeSplash() {
@@ -816,26 +812,23 @@ public class Main {
     private static ProjectBrowser initializeGUI(SplashScreen splash) {
         // make the projectbrowser
         JPanel todoPane = new ToDoPane();
+
         ProjectBrowser pb = ProjectBrowser.makeInstance(splash, true, todoPane);
+        pb.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
         JOptionPane.setRootFrame(pb);
 
-        pb.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         // Set the screen layout to what the user left it before, or
         // to reasonable defaults.
-        Rectangle scrSize =
-            GraphicsEnvironment.getLocalGraphicsEnvironment()
-                .getMaximumWindowBounds();
+        Rectangle scrSize = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
 
-        int configFrameWidth =
-            Configuration.getInteger(Argo.KEY_SCREEN_WIDTH, scrSize.width);
+        int configFrameWidth = Configuration.getInteger(Argo.KEY_SCREEN_WIDTH, scrSize.width);
         int w = Math.min(configFrameWidth, scrSize.width);
         if (w == 0) {
             w = 600;
         }
 
-        int configFrameHeight =
-            Configuration.getInteger(Argo.KEY_SCREEN_HEIGHT, scrSize.height);
+        int configFrameHeight = Configuration.getInteger(Argo.KEY_SCREEN_HEIGHT, scrSize.height);
         int h = Math.min(configFrameHeight, scrSize.height);
         if (h == 0) {
             h = 400;
@@ -861,13 +854,11 @@ public class Main {
     }
 
     /**
-     * Publish the version of the ArgoUML application. <p>
-     *
-     * This function is intentionally public,
-     * since applications built on ArgoUML,
-     * that do not make use of Main.main(),
-     * can call this function and then access ArgoUML's version
-     * from the ApplicationVersion class.
+     * Publish the version of the ArgoUML application. 
+     * <p>
+     * This function is intentionally public, since applications built 
+     * on ArgoUML that do not make use of Main.main(), can call this function 
+     * and then access ArgoUML's version from the ApplicationVersion class.
      */
     public static void initVersion() {
         ArgoVersion.init();
@@ -881,9 +872,7 @@ public class Main {
  * after the initializations is done.
  */
 class PostLoad implements Runnable {
-    /**
-     * Logger.
-     */
+
     private static final Logger LOG = Logger.getLogger(PostLoad.class.getName());
 
     /**

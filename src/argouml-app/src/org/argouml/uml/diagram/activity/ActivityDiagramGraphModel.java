@@ -40,20 +40,23 @@ package org.argouml.uml.diagram.activity;
 
 import org.argouml.model.Model;
 import org.argouml.uml.diagram.state.StateDiagramGraphModel;
+import org.tigris.gef.graph.presentation.NetNode;
 
 /**
- * The graphmodel for an activitydiagram. A graph model in argouml
- * implements rules for adding and removing elements.
+ * The graphmodel for an activitydiagram.
  *
  * @since Jul 11, 2004
  * @author jaap.branderhorst@xs4all.nl
  */
 public class ActivityDiagramGraphModel extends StateDiagramGraphModel {
 
+    private static final long serialVersionUID = 5047684232283453072L;
+
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#canAddNode(java.lang.Object)
      */
-    public boolean canAddNode(Object node) {
+    @Override
+    public boolean canAddNode(NetNode node) {
         if (containsNode(node)) {
             return false;
         }
@@ -63,8 +66,4 @@ public class ActivityDiagramGraphModel extends StateDiagramGraphModel {
         return super.canAddNode(node);
     }
 
-    /**
-     * The UID.
-     */
-    private static final long serialVersionUID = 5047684232283453072L;
 }

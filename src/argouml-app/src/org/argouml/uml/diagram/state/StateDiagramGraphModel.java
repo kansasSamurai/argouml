@@ -53,6 +53,9 @@ import org.argouml.kernel.ProjectManager;
 import org.argouml.model.Model;
 import org.argouml.uml.CommentEdge;
 import org.argouml.uml.diagram.UMLMutableGraphSupport;
+import org.tigris.gef.graph.GraphEdge;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 import org.tigris.gef.presentation.Fig;
 
 /**
@@ -60,15 +63,13 @@ import org.tigris.gef.presentation.Fig;
  * design and the GraphModel interface used by GEF. This class handles UML
  * Statemachine Diagrams, and is also used for Activity diagrams.
  */
-public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
-        VetoableChangeListener {
+@SuppressWarnings({ "unchecked", "rawtypes" })
+public class StateDiagramGraphModel extends UMLMutableGraphSupport 
+    implements VetoableChangeListener {
 
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(StateDiagramGraphModel.class.getName());
+    private static final Logger LOG = Logger.getLogger(StateDiagramGraphModel.class.getName());
 
+    static final long serialVersionUID = -8056507319026044174L;
 
     /**
      * The statemachine we are diagramming.
@@ -106,28 +107,41 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
     /*
      * @see org.tigris.gef.graph.GraphModel#getPorts(java.lang.Object)
      */
-    public List getPorts(Object nodeOrEdge) {
-        List res = new ArrayList();
+    @Override
+    public List<NetPort> getPorts(Object nodeOrEdge) {
+        List<NetPort> res = new ArrayList<>();
         if (Model.getFacade().isAState(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
         if (Model.getFacade().isAPseudostate(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
         return res;
+    }
+
+    @Override
+    public List<NetPort> getEdgePorts(GraphEdge nodeOrEdge) {
+        return Collections.EMPTY_LIST;
+    }
+
+    @Override
+    public List<NetPort> getNodePorts(NetNode nodeOrEdge) {
+        return Collections.EMPTY_LIST;
     }
 
     /*
      * @see org.tigris.gef.graph.BaseGraphModel#getOwner(java.lang.Object)
      */
-    public Object getOwner(Object port) {
-        return port;
+    @Override
+    public NetNode getOwner(NetPort port) {
+        return port.getParentNode(); // rick: test this
     }
 
     /*
      * @see org.tigris.gef.graph.GraphModel#getInEdges(java.lang.Object)
      */
-    public List getInEdges(Object port) {
+    @Override
+    public List<GraphEdge> getInEdges(NetPort port) {
         if (Model.getFacade().isAStateVertex(port)) {
             return new ArrayList(Model.getFacade().getIncomings(port));
         }
@@ -138,7 +152,7 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
     /*
      * @see org.tigris.gef.graph.GraphModel#getOutEdges(java.lang.Object)
      */
-    public List getOutEdges(Object port) {
+    public List<GraphEdge> getOutEdges(NetPort port) {
         if (Model.getFacade().isAStateVertex(port)) {
             return new ArrayList(Model.getFacade().getOutgoings(port));
         }
@@ -152,7 +166,8 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#canAddNode(java.lang.Object)
      */
-    public boolean canAddNode(Object node) {
+    @Override
+    public boolean canAddNode(NetNode node) {
         if (node == null
                 || !Model.getFacade().isAModelElement(node)
                 || containsNode(node)) {
@@ -183,7 +198,8 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#canAddEdge(java.lang.Object)
      */
-    public boolean canAddEdge(Object edge) {
+    @Override
+    public boolean canAddEdge(GraphEdge edge) {
         if (super.canAddEdge(edge)) {
             return true;
         }
@@ -214,20 +230,18 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
             return false;
         }
 
-        if (!containsNode(end0)
-                && !containsEdge(end0)) {
+        if (!containsNode((NetNode)end0)
+                && !containsEdge((GraphEdge)end0)) {
             LOG.log(Level.SEVERE,
                     "Edge rejected. Its source end is attached to "
-                    + end0
-                    + " but this is not in the graph model");
+                    + end0 + " but this is not in the graph model");
             return false;
         }
-        if (!containsNode(end1)
-                && !containsEdge(end1)) {
+        if (!containsNode((NetNode)end1)
+                && !containsEdge((GraphEdge)end1)) {
             LOG.log(Level.SEVERE,
                     "Edge rejected. Its destination end is attached to "
-                    + end1
-                    + " but this is not in the graph model");
+                    + end1 + " but this is not in the graph model");
             return false;
         }
 
@@ -237,10 +251,8 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#addNode(java.lang.Object)
      */
-    public void addNode(Object node) {
-        LOG.log(Level.FINE,
-                "adding statechart/activity diagram node: {0}",
-                node);
+    public void addNode(NetNode node) {
+        LOG.log(Level.FINE, "adding statechart/activity diagram node: {0}", node);
 
         if (!canAddNode(node)) {
             return;
@@ -277,7 +289,7 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#addEdge(java.lang.Object)
      */
-    public void addEdge(Object edge) {
+    public void addEdge(GraphEdge edge) {
         LOG.log(Level.FINE, "adding statechart/activity diagram edge!!!!!!");
         if (edge == null) {
             throw new IllegalArgumentException("Cannot add a null edge");
@@ -305,18 +317,17 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#addNodeRelatedEdges(java.lang.Object)
      */
-    public void addNodeRelatedEdges(Object node) {
+    public void addNodeRelatedEdges(NetNode node) {
         super.addNodeRelatedEdges(node);
 
         if (Model.getFacade().isAStateVertex(node)) {
-            Collection transen =
-                new ArrayList(Model.getFacade().getOutgoings(node));
+            Collection transen = new ArrayList(Model.getFacade().getOutgoings(node));
             transen.addAll(Model.getFacade().getIncomings(node));
             Iterator iter = transen.iterator();
             while (iter.hasNext()) {
                 Object dep = /* (MTransition) */iter.next();
-                if (canAddEdge(dep)) {
-                    addEdge(dep);
+                if (canAddEdge((GraphEdge)dep)) {
+                    addEdge((GraphEdge)dep);
                 }
             }
         }
@@ -326,7 +337,7 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
      * @see org.tigris.gef.graph.MutableGraphModel#canConnect(java.lang.Object,
      *      java.lang.Object)
      */
-    public boolean canConnect(Object fromPort, Object toPort) {
+    public boolean canConnect(NetPort fromPort, NetPort toPort) {
         if (!(Model.getFacade().isAStateVertex(fromPort))) {
             LOG.log(Level.SEVERE, "internal error not from sv");
             return false;
@@ -352,8 +363,8 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
      * @see org.tigris.gef.graph.MutableGraphModel#connect(java.lang.Object,
      *      java.lang.Object, java.lang.Class)
      */
-    public Object connect(Object fromPort, Object toPort,
-                          Object edgeClass) {
+    @SuppressWarnings("deprecation")
+    public GraphEdge connect(NetPort fromPort, NetPort toPort, Object edgeClass) {
 
         if (Model.getFacade().isAFinalState(fromPort)) {
             return null;
@@ -366,12 +377,9 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
         }
 
         if (Model.getMetaTypes().getTransition().equals(edgeClass)) {
-            Object tr = null;
-            tr =
-                Model.getStateMachinesFactory()
-                    .buildTransition(fromPort, toPort);
-            if (canAddEdge(tr)) {
-                addEdge(tr);
+            GraphEdge tr = (GraphEdge) Model.getStateMachinesFactory().buildTransition(fromPort, toPort);
+            if (canAddEdge((GraphEdge) tr)) {
+                addEdge((GraphEdge) tr);
             } else {
                 ProjectManager.getManager().getCurrentProject().moveToTrash(tr);
                 tr = null;
@@ -379,7 +387,7 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
             return tr;
         } else if (edgeClass == CommentEdge.class) {
             try {
-                Object connection =
+                GraphEdge connection =
                     buildConnection(
                             edgeClass, fromPort, null, toPort, null, null,
                             ProjectManager.getManager().getCurrentProject()
@@ -405,7 +413,6 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
      * @see java.beans.VetoableChangeListener#vetoableChange(java.beans.PropertyChangeEvent)
      */
     public void vetoableChange(PropertyChangeEvent pce) {
-        //throws PropertyVetoException
 
         if ("ownedElement".equals(pce.getPropertyName())) {
             Collection oldOwned = (Collection) pce.getOldValue();
@@ -414,24 +421,19 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
             if (oldOwned.contains(eo)) {
                 LOG.log(Level.FINE, "model removed {0}", me);
                 if (Model.getFacade().isAState(me)) {
-                    removeNode(me);
+                    removeNode((NetNode) me);
                 }
                 if (Model.getFacade().isAPseudostate(me)) {
-                    removeNode(me);
+                    removeNode((NetNode) me);
                 }
                 if (Model.getFacade().isATransition(me)) {
-                    removeEdge(me);
+                    removeEdge((GraphEdge) me);
                 }
             } else {
                 LOG.log(Level.FINE, "model added {0}", me);
             }
         }
     }
-
-    /**
-     * The UID.
-     */
-    static final long serialVersionUID = -8056507319026044174L;
 
     /**
      * @param newNode
@@ -484,9 +486,7 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
      * @param isSource
      *            tells us which end is being rerouted.
      */
-    public void changeConnectedNode(Object newNode, Object oldNode,
-            Object edge, boolean isSource) {
-
+    public void changeConnectedNode(NetNode newNode, NetNode oldNode, GraphEdge edge, boolean isSource) {
         if (isSource) {
             Model.getStateMachinesHelper().setSource(edge, newNode);
         } else {
@@ -518,6 +518,5 @@ public class StateDiagramGraphModel extends UMLMutableGraphSupport implements
         /* If only Figs without owner are selected, then you can remove them! */
         return true;
     }
-
 
 } /* end class StateDiagramGraphModel */

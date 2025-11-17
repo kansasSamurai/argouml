@@ -71,25 +71,25 @@ import org.tigris.gef.base.LayerPerspective;
 import org.tigris.gef.base.LayerPerspectiveMutable;
 import org.tigris.gef.base.ModeCreatePolyEdge;
 import org.tigris.gef.graph.GraphModel;
+import org.tigris.gef.graph.presentation.NetNode;
 import org.tigris.gef.presentation.Fig;
 import org.tigris.gef.presentation.FigNode;
 
 /**
- * The base class of the collaboration diagram.<p>
- *
+ * The base class of the collaboration diagram.
+ * <p>
  * Defines the toolbar, provides for its initialization and provides
- * constructors for a top level diagram and one within a defined
- * namespace.<p>
+ * constructors for a top level diagram and one within a defined namespace.
  *
  * @author agauthie@ics.uci.edu
  */
-public class UMLCollaborationDiagram extends UMLDiagram implements CollaborationDiagram {
+@SuppressWarnings({ "rawtypes" })
+public class UMLCollaborationDiagram extends UMLDiagram 
+    implements CollaborationDiagram {
 
-    /**
-     * Logging.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(UMLCollaborationDiagram.class.getName());
+    private static final Logger LOG = Logger.getLogger(UMLCollaborationDiagram.class.getName());
+
+    private static final long serialVersionUID = 8081715986963837750L;
 
     ////////////////////////
     // actions for toolbar
@@ -145,9 +145,9 @@ public class UMLCollaborationDiagram extends UMLDiagram implements Collaboration
      */
     public int getNumMessages() {
         Layer lay = getLayer();
-        Collection figs = lay.getContents();
+        Collection<?> figs = lay.getContents();
         int res = 0;
-        Iterator it = figs.iterator();
+        Iterator<?> it = figs.iterator();
         while (it.hasNext()) {
             Fig f = (Fig) it.next();
             if (Model.getFacade().isAMessage(f.getOwner())) {
@@ -467,11 +467,9 @@ public class UMLCollaborationDiagram extends UMLDiagram implements Collaboration
         return false;
     }
 
-    @SuppressWarnings("unchecked")
-    public Collection getRelocationCandidates(Object root) {
-        /* TODO: We may return something useful when the
-         * relocate() has been implemented. */
-        Collection c =  new HashSet();
+    public Collection<Object> getRelocationCandidates(Object root) {
+        /* TODO: We may return something useful when the relocate() has been implemented. */
+        Collection<Object> c =  new HashSet<>();
         c.add(getOwner());
         return c;
     }
@@ -505,19 +503,17 @@ public class UMLCollaborationDiagram extends UMLDiagram implements Collaboration
 
     /**
      * Creates a new Classifier Role with a specified base.
+     * 
      * @param base
      * @return The new CR
      */
     private Object makeNewCR(Object base) {
         Object node = null;
         Editor ce = Globals.curEditor();
-        GraphModel gm = ce.getGraphModel();
+        GraphModel<?, ?, ?> gm = ce.getGraphModel();
         if (gm instanceof CollabDiagramGraphModel) {
-            Object collaboration =
-                ((CollabDiagramGraphModel) gm).getHomeModel();
-            node =
-                Model.getCollaborationsFactory().buildClassifierRole(
-                        collaboration);
+            Object collaboration = ((CollabDiagramGraphModel) gm).getHomeModel();
+            node = Model.getCollaborationsFactory().buildClassifierRole(collaboration);
         }
         Model.getCollaborationsHelper().addBase(node, base);
 
@@ -525,29 +521,35 @@ public class UMLCollaborationDiagram extends UMLDiagram implements Collaboration
     }
 
     /**
-     * Creates the Fig for the CR. Y position will be adjusted to match other
-     * the other CRs.
+     * Creates the Fig for the CR. 
+     * <p>
+     * Y position will be adjusted to match other the other CRs.
+     * 
      * @param classifierRole
      * @param location The position where to put the new fig.
      * @return
      */
-    private FigClassifierRole makeNewFigCR(Object classifierRole,
-            Point location) {
+    private FigClassifierRole makeNewFigCR(Object classifierRole, Point location) {
         if (classifierRole != null) {
-            FigClassifierRole newCR = new FigClassifierRole(classifierRole,
-                    new Rectangle(location), getDiagramSettings());
+            FigClassifierRole newCR = new FigClassifierRole(classifierRole, new Rectangle(location),
+                    getDiagramSettings());
 
-            getGraphModel().getNodes().add(newCR.getOwner());
+            getGraphModel().getNodes().add((NetNode) newCR.getOwner());
 
             return newCR;
         }
+
         return null;
     }
 
     @Override
     public DiagramElement drop(Object droppedObject, Point location) {
         DiagramElement figNode = null;
-        GraphModel gm = getGraphModel();
+
+        @SuppressWarnings("unused")
+        GraphModel<?, ?, ?> gm = getGraphModel();
+
+        @SuppressWarnings("unused")
         Layer lay = Globals.curEditor().getLayerManager().getActiveLayer();
 
         // If location is non-null, convert to a rectangle that we can use
@@ -621,8 +623,4 @@ public class UMLCollaborationDiagram extends UMLDiagram implements Collaboration
         return super.getInstructions(droppedObject);
     }
 
-    /**
-     * The UID.
-     */
-    private static final long serialVersionUID = 8081715986963837750L;
 }

@@ -61,6 +61,8 @@ public class FigObject extends FigNodeModelElement {
 
     private FigRect cover;
 
+    private static final long serialVersionUID = 1L;
+
     @Override
     protected Fig createBigPortFig() {
         return new FigRect(X0, Y0, 90, 50, DEBUG_COLOR, DEBUG_COLOR);
@@ -106,10 +108,11 @@ public class FigObject extends FigNodeModelElement {
     /*
      * @see java.lang.Object#clone()
      */
+    @SuppressWarnings("deprecation")
     @Override
     public Object clone() {
         FigObject figClone = (FigObject) super.clone();
-        Iterator it = figClone.getFigs().iterator();
+        Iterator<?> it = figClone.getFigs().iterator();
         figClone.setBigPort((FigRect) it.next());
         figClone.cover = (FigRect) it.next();
         figClone.setNameFig((FigText) it.next());
@@ -239,7 +242,7 @@ public class FigObject extends FigNodeModelElement {
         getNameFig().setBounds(x, y, nameMin.width + 10, nameMin.height + 4);
 
         //_bigPort.setBounds(x+1, y+1, w-2, h-2);
-        _x = x; _y = y; _w = w; _h = h;
+        setBoundsNoEvent(x,y,w,h);
 
         firePropChange("bounds", oldBounds, getBounds());
         calcBounds(); //_x = x; _y = y; _w = w; _h = h;

@@ -69,39 +69,32 @@ import org.tigris.gef.presentation.FigRect;
 /**
  * Class to display graphics for a node with compartments in a diagram.
  * <p>
- *
  * The leaf descendants of this class shall add the compartments in top to
  * bottom order.
  * <p>
- *
  * It deals with highlighting editable compartments.
  * <p>
- *
  * All descendants of this class have the bigPort filled with the main fig fill
  * color, with line border.
  * <p>
- *
  * The name, keyword and stereotype are shown in transparent figs without
  * border, but their size is reduced so that they fit within the border of the
  * borderFig.
  */
 public abstract class FigCompartmentBox extends FigNodeModelElement {
 
-    private static final Logger LOG =
-        Logger.getLogger(FigCompartmentBox.class.getName());
+    private static final Logger LOG = Logger.getLogger(FigCompartmentBox.class.getName());
 
-
+    private static final long serialVersionUID = 1L;
 
     /**
      * Default bounds for a compartment.
      */
-    protected static final Rectangle DEFAULT_COMPARTMENT_BOUNDS
-        = new Rectangle(
+    protected static final Rectangle DEFAULT_COMPARTMENT_BOUNDS = new Rectangle(
             X0, Y0 + 20 /* 20 = height of name fig ?*/,
             WIDTH, ROWHEIGHT + 2 /* 2*LINE_WIDTH?  or extra padding? */ );
 
-    private List<FigCompartment> compartments =
-        new ArrayList<FigCompartment>();
+    private List<FigCompartment> compartments = new ArrayList<FigCompartment>();
 
     /**
      * Buffer the calculated dimensions of the compartments for later use.
@@ -203,22 +196,17 @@ public abstract class FigCompartmentBox extends FigNodeModelElement {
                     owner, DEFAULT_COMPARTMENT_BOUNDS, getSettings());
             addFig(fc);
         }
-        if (Model.getUmlFactory().isContainmentValid(
-                Model.getMetaTypes().getEnumerationLiteral(),
-                getOwner())) {
+        if (Model.getUmlFactory().isContainmentValid(Model.getMetaTypes().getEnumerationLiteral(), getOwner())) {
             FigCompartment fc = new FigEnumLiteralsCompartment(
                     owner, DEFAULT_COMPARTMENT_BOUNDS, getSettings());
             addFig(fc);
         }
-        if (Model.getUmlFactory().isContainmentValid(
-                Model.getMetaTypes().getOperation(),
-                getOwner())) {
+        if (Model.getUmlFactory().isContainmentValid(Model.getMetaTypes().getOperation(), getOwner())) {
             FigCompartment fc = new FigOperationsCompartment(
                     owner, DEFAULT_COMPARTMENT_BOUNDS, getSettings());
             addFig(fc);
         }
     }
-
 
     protected int getVisibleCompartmentCount() {
         int result = 0;
@@ -285,8 +273,7 @@ public abstract class FigCompartmentBox extends FigNodeModelElement {
      * @param h outside dimension, including line-width
      * @return the location and area to be used by the compartments
      */
-    protected Rectangle calculateCompartmentBoxDimensions(
-            final int x, final int y, final int w, final int h) {
+    protected Rectangle calculateCompartmentBoxDimensions(final int x, final int y, final int w, final int h) {
         return new Rectangle(
                 x + getLineWidth(),
                 y + getLineWidth(),
@@ -314,8 +301,7 @@ public abstract class FigCompartmentBox extends FigNodeModelElement {
      * @see org.tigris.gef.presentation.Fig#setBoundsImpl(int, int, int, int)
      */
     @Override
-    protected void setStandardBounds(final int x, final int y, final int w,
-            final int h) {
+    protected void setStandardBounds(final int x, final int y, final int w, final int h) {
 
         // Save our old boundaries so it can be used in property message later
         Rectangle oldBounds = getBounds();
@@ -348,8 +334,7 @@ public abstract class FigCompartmentBox extends FigNodeModelElement {
         Dimension nameMin = getNameFig().getMinimumSize();
         int minNameHeight = Math.max(nameMin.height, NAME_FIG_HEIGHT);
 
-        getNameFig().setBounds(box.x, box.y,
-                box.width, minNameHeight);
+        getNameFig().setBounds(box.x, box.y, box.width, minNameHeight);
 
         /* The new height can not be less than the name height: */
         /*
@@ -423,8 +408,7 @@ public abstract class FigCompartmentBox extends FigNodeModelElement {
      * @param cb the new compartment bounds
      * @param ob the new outside fig bounds
      */
-    protected void setCompartmentBounds(FigCompartment c,
-            Rectangle cb, Rectangle ob) {
+    protected void setCompartmentBounds(FigCompartment c, Rectangle cb, Rectangle ob) {
         Rectangle r = new Rectangle();
         r.y = cb.y;
         r.height = getLineWidth();
@@ -525,7 +509,7 @@ public abstract class FigCompartmentBox extends FigNodeModelElement {
         // the new child Fig instance? It may also be useful
         // for it to return the new model element rather than
         // the current void return - Bob.
-        List figList = fg.getFigs();
+        List<?> figList = fg.getFigs();
         if (figList.size() > 0) {
             Fig fig = (Fig) figList.get(figList.size() - 1);
             if (fig != null && fig instanceof CompartmentFigText) {
@@ -543,8 +527,7 @@ public abstract class FigCompartmentBox extends FigNodeModelElement {
      * @param visible true if the compartment should be visible
      */
     public void showCompartment(Object metaType, boolean visible) {
-        FigCompartment fc =
-            getCompartment(metaType);
+        FigCompartment fc = getCompartment(metaType);
         if (fc == null) {
             return;
         }
@@ -561,8 +544,7 @@ public abstract class FigCompartmentBox extends FigNodeModelElement {
      * @param compartment the compartment to be changed
      * @param isVisible true if the attribute compartment is visible
      */
-    public void setCompartmentVisible(FigCompartment compartment,
-            boolean isVisible) {
+    public void setCompartmentVisible(FigCompartment compartment, boolean isVisible) {
         Rectangle rect = getBounds();
         if (compartment.isVisible()) {
             if (!isVisible) { // hide compartment
@@ -638,14 +620,12 @@ public abstract class FigCompartmentBox extends FigNodeModelElement {
             return;
         }
 
-        getStereotypeFig().setVisible(
-                getStereotypeFig().getStereotypeCount() > 0);
+        getStereotypeFig().setVisible(getStereotypeFig().getStereotypeCount() > 0);
 
         super.updateStereotypeText();
 
         if (getStereotypeFig().isVisible()) {
-            getNameFig().setTopMargin(
-                    getStereotypeFig().getMinimumSize().height);
+            getNameFig().setTopMargin(getStereotypeFig().getMinimumSize().height);
         } else {
             getNameFig().setTopMargin(0);
         }

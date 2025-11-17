@@ -83,6 +83,8 @@ public class FigClassifierRole extends FigNodeModelElement {
      */
     private FigRect cover;
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Construct a FigClassifierRole.
      * 
@@ -90,8 +92,7 @@ public class FigClassifierRole extends FigNodeModelElement {
      * @param bounds position and size (size is ignored)
      * @param settings render settings
      */
-    public FigClassifierRole(Object owner, Rectangle bounds, 
-            DiagramSettings settings) {
+    public FigClassifierRole(Object owner, Rectangle bounds,        DiagramSettings settings) {
         super(owner, bounds, settings);
         initClassifierRoleFigs();
         if (bounds != null) {
@@ -174,10 +175,11 @@ public class FigClassifierRole extends FigNodeModelElement {
      *
      * @return  A new copy of the the current fig.
      */
+    @SuppressWarnings("deprecation")
     @Override
     public Object clone() {
         FigClassifierRole figClone = (FigClassifierRole) super.clone();
-        Iterator it = figClone.getFigs().iterator();
+        Iterator<?> it = figClone.getFigs().iterator();
 
         figClone.setBigPort((FigRect) it.next());
         figClone.cover   = (FigRect) it.next();
@@ -378,10 +380,7 @@ public class FigClassifierRole extends FigNodeModelElement {
         // Record the changes in the instance variables of our parent, tell GEF
         // and trigger the edges to reconsider themselves.
 
-        _x = x;
-        _y = y;
-        _w = newW;
-        _h = newH;
+        setBoundsNoEvent(x,y, newW, newH);
 
         firePropChange("bounds", oldBounds, getBounds());
         updateEdges();

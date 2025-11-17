@@ -64,9 +64,12 @@ import org.tigris.gef.base.Globals;
 import org.tigris.gef.base.LayerPerspective;
 import org.tigris.gef.base.LayerPerspectiveMutable;
 import org.tigris.gef.base.ModePlace;
+import org.tigris.gef.graph.GraphEdge;
 import org.tigris.gef.graph.GraphFactory;
 import org.tigris.gef.graph.GraphModel;
 import org.tigris.gef.graph.MutableGraphModel;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 import org.tigris.gef.presentation.Fig;
 import org.tigris.gef.presentation.FigNode;
 
@@ -80,8 +83,9 @@ public class UMLSequenceDiagram extends UMLDiagram
 
     private Object[] actions;
 
-    private static final Logger LOG =
-        Logger.getLogger(UMLSequenceDiagram.class.getName());
+    private static final Logger LOG = Logger.getLogger(UMLSequenceDiagram.class.getName());
+
+    private static final long serialVersionUID = 1L;
 
     /**
      * TODO: Document!
@@ -92,13 +96,13 @@ public class UMLSequenceDiagram extends UMLDiagram
     @Deprecated
     public UMLSequenceDiagram() {
         super();
+
         // Create the graph model
-        MutableGraphModel gm = new SequenceDiagramGraphModel();
+        MutableGraphModel<NetNode, GraphEdge, NetPort> gm = new SequenceDiagramGraphModel();
         setGraphModel(gm);
 
         // Create the layer
-        LayerPerspective lay = new
-            LayerPerspectiveMutable(this.getName(), gm);
+        LayerPerspective lay = new LayerPerspectiveMutable(this.getName(), (MutableGraphModel<NetNode, GraphEdge, NetPort>) gm);
         setLayer(lay);
 
         // Create the renderer
@@ -144,9 +148,6 @@ public class UMLSequenceDiagram extends UMLDiagram
         gm.setCollaboration(owner);
     }
 
-
-
-
     /**
      * Get the Uml actions that can be performed in the diagram
      * @return An array with the Uml actions
@@ -155,21 +156,19 @@ public class UMLSequenceDiagram extends UMLDiagram
     @Override
     protected Object[] getUmlActions() {
         if (actions == null) {
-            List actionList = new ArrayList();
+            List<RadioAction> actionList = new ArrayList<>();
             actionList.add(new RadioAction(new ActionAddClassifierRole()));
             getMessageActions(actionList);
             actionList.add(new RadioAction(new ActionSetMode(
                     ModeBroomMessages.class,
                     "button.broom-messages")));
             actions = new Object[8];
-            int i = 0;
             actions = actionList.toArray();
-
         }
         return actions;
     }
 
-    private List getMessageActions(List actions) {
+    private List<RadioAction> getMessageActions(List<RadioAction> actions) {
         actions.add(new RadioAction(new ActionSetAddMessageMode(
                 Model.getMessageSort().getSynchCall(),
                 "button.new-callaction")));
@@ -209,8 +208,7 @@ public class UMLSequenceDiagram extends UMLDiagram
     	return Model.getFacade().isACollaboration(base);
     }
 
-    @SuppressWarnings("unchecked")
-    public Collection getRelocationCandidates(Object root) {
+    public Collection<?> getRelocationCandidates(Object root) {
         return
         Model.getModelManagementHelper().getAllModelElementsOfKindWithModel(
             root, Model.getMetaTypes().getCollaboration());
@@ -252,7 +250,7 @@ public class UMLSequenceDiagram extends UMLDiagram
     private Object makeNewCR(Object base) {
         Object node = null;
         Editor ce = Globals.curEditor();
-        GraphModel gm = ce.getGraphModel();
+        GraphModel<?, ?, ?> gm = ce.getGraphModel();
         if (gm instanceof SequenceDiagramGraphModel) {
             Object collaboration =
                 ((SequenceDiagramGraphModel) gm).getCollaboration();
@@ -272,6 +270,7 @@ public class UMLSequenceDiagram extends UMLDiagram
      * @param location The position where to put the new fig.
      * @return
      */
+    @SuppressWarnings({ "deprecation", "unchecked" })
     private FigClassifierRole makeNewFigCR(Object classifierRole,
             Point location) {
         if (classifierRole != null) {
@@ -292,9 +291,8 @@ public class UMLSequenceDiagram extends UMLDiagram
                 bounds.x = location.x;
             }
 
-            FigClassifierRole newCR = new FigClassifierRole(classifierRole,
-                    bounds, getDiagramSettings());
-            getGraphModel().getNodes().add(newCR.getOwner());
+            FigClassifierRole newCR = new FigClassifierRole(classifierRole, bounds, getDiagramSettings());
+            getGraphModel().getNodes().add((NetNode) newCR.getOwner());
 
             return newCR;
         }
@@ -409,11 +407,9 @@ public class UMLSequenceDiagram extends UMLDiagram
                                 + "collaboration - moving "
                                 + cr + " to " + collaboration);
 
-                        Model.getCoreHelper().setNamespace(
-                                cr, collaboration);
+                        Model.getCoreHelper().setNamespace(cr, collaboration);
 
-                        Collection associationEndRoles =
-                            facade.getAssociationEnds(cr);
+                        Collection<?> associationEndRoles = facade.getAssociationEnds(cr);
                         for (Object assEndRole : associationEndRoles) {
                             Object assRole = facade.getAssociation(assEndRole);
                             if (facade.getNamespace(assRole) != collaboration) {

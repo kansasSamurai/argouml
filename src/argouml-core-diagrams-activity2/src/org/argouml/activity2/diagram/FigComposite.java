@@ -18,22 +18,29 @@ import java.awt.Dimension;
 import org.argouml.uml.diagram.DiagramSettings;
 import org.tigris.gef.presentation.FigGroup;
 
+/**
+ * 
+ *
+ */
 public class FigComposite extends FigGroup implements DiagramElement {
-    
-    private static final int MARGIN = 0;
+
     private final DiagramSettings diagramSettings;
-    
+
+    private static final int MARGIN = 0;
+
+    private static final long serialVersionUID = 1L;
+
     public FigComposite(
             final Object owner,
             final DiagramSettings settings) {
         setOwner(owner);
         diagramSettings = settings;
     }
-    
+
     protected DiagramSettings getDiagramSettings() {
         return diagramSettings;
     }
-    
+
     int getRightMargin() {
         return MARGIN;
     }
@@ -41,40 +48,32 @@ public class FigComposite extends FigGroup implements DiagramElement {
     int getLeftMargin() {
         return MARGIN;
     }
-    
+
     int getTopMargin() {
         return MARGIN;
     }
-    
+
     int getBottomMargin() {
         return MARGIN;
     }
-    
+
     protected void positionChildren() {
-        
+
     }
-    
+
     //
     // !! TODO: All code below here is duplicated in FigBaseNode. The reason
     // is the GEF defect - http://gef.tigris.org/issues/show_bug.cgi?id=358
-    // Once we have taken a release of GEF with that fix we can remove this
-    // code.
+    // Once we have taken a release of GEF with that fix we can remove this code.
     //
     @Override
-    protected void setBoundsImpl(
-            final int x,
-            final int y,
-            final int w,
-            final int h) {
+    protected void setBoundsImpl(final int x, final int y, final int w, final int h) {
 
-        _x = x;
-        _y = y;
-        _w = w;
-        _h = h;
-        
+        this.setBoundsNoEvent(x, y, w, h);
+
         positionChildren();
     }
-    
+
     /**
      * This is called to rearrange the contents of the Fig when a childs
      * minimum size means it will no longer fit. If this group also has
@@ -88,7 +87,8 @@ public class FigComposite extends FigGroup implements DiagramElement {
             final Dimension min = getMinimumSize();
             int maxw = Math.max(getWidth(), min.width);
             int maxh = Math.max(getHeight(), min.height);
-            setBounds(_x, _y, maxw, maxh);
+            setBounds(getX(), getY(), maxw, maxh);
         }
     }
+
 }

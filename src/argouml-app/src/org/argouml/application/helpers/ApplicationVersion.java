@@ -38,17 +38,16 @@
 
 package org.argouml.application.helpers;
 
-
 /**
  * Receives the version of the application at initialization time.
  *
  * @author Michiel
  */
 public class ApplicationVersion {
-    /**
-     * Version number.
-     */
+
+    /** Version number */
     private static String version;
+
     private static String stableVersion;
 
     /**
@@ -59,7 +58,7 @@ public class ApplicationVersion {
     public static String getVersion() {
         return version;
     }
-    
+
     /**
      * @return the version number of the stable version
      * for pointers to documentation.
@@ -84,4 +83,5 @@ public class ApplicationVersion {
         assert stableVersion == null;
         stableVersion = sv;
     }
+
 }

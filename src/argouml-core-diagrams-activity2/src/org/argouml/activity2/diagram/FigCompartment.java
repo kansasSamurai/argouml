@@ -40,17 +40,18 @@ import org.tigris.gef.presentation.Fig;
  */
 class FigCompartment extends FigComposite implements AssociationChangeListener {
 
+    private static final long serialVersionUID = 1L;
+
     public FigCompartment(
             final Object owner,
             final Rectangle bounds,
             final DiagramSettings settings,
             final Object metaType,
             final String propertyName) {
-        this(owner, bounds, settings,
-                Arrays.asList(new Object[] {metaType}),
-                propertyName);
+
+        this(owner, bounds, settings, Arrays.asList(new Object[] { metaType }), propertyName);
     }
-    
+
     /**
      * @param owner the model element that owns the compartment
      * @param bounds the initial bounds of the compartment
@@ -114,10 +115,10 @@ class FigCompartment extends FigComposite implements AssociationChangeListener {
     @Override
     protected void positionChildren() {
 
-        int w = _w - (getLeftMargin() + getRightMargin());
-        int x = _x + getLeftMargin();
-        int y = _y + getTopMargin();
-        
+        int w = getWidth() - (getLeftMargin() + getRightMargin());
+        int x = getX() + getLeftMargin();
+        int y = getY() + getTopMargin();
+
         for (Object f : getFigs()) {
             Fig fig = (Fig) f;
             fig.setBounds(x, y, w, fig.getMinimumSize().height);

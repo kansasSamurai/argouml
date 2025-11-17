@@ -50,6 +50,8 @@ import org.tigris.gef.base.Layer;
 import org.tigris.gef.base.LayerManager;
 import org.tigris.gef.base.ModeCreatePolyEdge;
 import org.tigris.gef.base.ModeManager;
+import org.tigris.gef.graph.GraphEdge;
+import org.tigris.gef.graph.presentation.NetNode;
 import org.tigris.gef.presentation.Fig;
 import org.tigris.gef.presentation.FigEdge;
 import org.tigris.gef.presentation.FigNode;
@@ -67,6 +69,11 @@ import org.tigris.gef.presentation.FigNode;
  * @since 0.13.2
  */
 public class SelectionRerouteEdge extends SelectionEdgeClarifiers {
+
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 1L;
 
     /**
      * Used to determine if the association is now to self,
@@ -191,8 +198,9 @@ public class SelectionRerouteEdge extends SelectionEdgeClarifiers {
         Editor editor = Globals.curEditor();
         LayerManager lm = editor.getLayerManager();
         Layer active = lm.getActiveLayer();
-        Enumeration figs = active.elementsIn(mousePoint);
+
         // last is the top fig.
+        Enumeration<?> figs = active.elementsIn(mousePoint);
         while (figs.hasMoreElements()) {
             Fig candidateFig = (Fig) figs.nextElement();
             if (candidateFig instanceof FigNodeModelElement
@@ -200,6 +208,7 @@ public class SelectionRerouteEdge extends SelectionEdgeClarifiers {
                 newFig = (FigNodeModelElement) candidateFig;
             }
         }
+
         // check intermediate post-condition.
         if (newFig == null) {
             armed = false;
@@ -207,27 +216,20 @@ public class SelectionRerouteEdge extends SelectionEdgeClarifiers {
             return;
         }
 
-        UMLMutableGraphSupport mgm =
-            (UMLMutableGraphSupport) editor.getGraphModel();
+        UMLMutableGraphSupport mgm = (UMLMutableGraphSupport) editor.getGraphModel();
         FigNode oldFig = null;
         boolean isSource = false;
         if (pointIndex == 0) {
             oldFig = sourceFig;
             isSource = true;
-        }
-        else {
+        } else {
             oldFig = destFig;
         }
 
         // delegate the re-routing to graphmodels.
-        if (mgm.canChangeConnectedNode(newFig.getOwner(),
-				       oldFig.getOwner(),
-				       this.getContent().getOwner())) {
-	    mgm.changeConnectedNode(newFig.getOwner(),
-				    oldFig.getOwner(),
-				    this.getContent().getOwner(),
-				    isSource);
-	}
+        if (mgm.canChangeConnectedNode(newFig.getOwner(), oldFig.getOwner(), this.getContent().getOwner())) {
+            mgm.changeConnectedNode((NetNode)newFig.getOwner(), (NetNode)oldFig.getOwner(), (GraphEdge)this.getContent().getOwner(), isSource);
+        }
 
         editor.getSelectionManager().deselect(getContent());
         armed = false;

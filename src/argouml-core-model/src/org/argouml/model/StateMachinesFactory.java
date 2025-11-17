@@ -43,6 +43,7 @@ package org.argouml.model;
  * The interface for the factory for StateMachines.
  */
 public interface StateMachinesFactory extends Factory {
+
     /**
      * Create an empty but initialized instance of a UML CallEvent.
      *

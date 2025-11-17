@@ -90,11 +90,11 @@ public class FigActor extends FigNodeModelElement {
     private static final int LEFT_LEG_POSN = 5;
     private static final int RIGHT_LEG_POSN = 6;
 
+    private static final long serialVersionUID = 1L;
+
     private void constructFigs(Rectangle bounds) {
 
-        
-        FigCircle head =
-            new FigCircle(X0 + 2, Y0, 16, 15);
+        FigCircle head = new FigCircle(X0 + 2, Y0, 16, 15);
         FigLine body = new FigLine(X0 + 10, Y0 + 15, 20, 40);
         FigLine arms = new FigLine(X0, Y0 + 20, 30, 30);
         FigLine leftLeg = new FigLine(X0 + 10, Y0 + 30, 15, 55);
@@ -192,6 +192,7 @@ public class FigActor extends FigNodeModelElement {
     }
 
     @Override
+    @SuppressWarnings({ "rawtypes", "unchecked" })
     public Vector getPopUpActions(MouseEvent me) {
         Vector popUpActions = super.getPopUpActions(me);
         // Modifiers ...
@@ -341,10 +342,11 @@ public class FigActor extends FigNodeModelElement {
      * @author mvw
      */
     static class ActorPortFigRect extends FigRect {
-        /**
-         * the parent fig, i.e. the Actor
-         */
+
+        /** the parent fig, i.e. the Actor */
         private Fig parent;
+
+        private static final long serialVersionUID = 1L;
 
         /**
          * The constructor.
@@ -365,6 +367,7 @@ public class FigActor extends FigNodeModelElement {
          * @see org.tigris.gef.presentation.Fig#getGravityPoints()
          */
         @Override
+        @SuppressWarnings({ "unchecked", "rawtypes" })
         public List getGravityPoints() {
             return parent.getGravityPoints();
         }

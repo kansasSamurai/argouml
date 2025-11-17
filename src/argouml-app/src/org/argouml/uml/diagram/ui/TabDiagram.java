@@ -40,6 +40,7 @@
 package org.argouml.uml.diagram.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -86,8 +87,9 @@ import org.tigris.toolbar.ToolBarFactory;
 
 
 /**
- * The TabDiagram is the tab in the multieditorpane that holds a diagram. The
- * TabDiagram consists of a JGraph (with the figs) and a toolbar.
+ * The TabDiagram is the tab in the multieditorpane that holds a diagram.
+ * <p>
+ * The TabDiagram consists of a JGraph (with the figs) and a toolbar.
  * It used to be possible (in past versions of ArgoUML)
  * to spawn objects of this class into a dialog via the spawn method of its
  * parent.
@@ -96,16 +98,10 @@ import org.tigris.toolbar.ToolBarFactory;
  * received Diagram events to the TargetManager.  (Not sure if this
  * functionality is duplicated elsewhere - tfm 20070924)
  */
-public class TabDiagram
-    extends AbstractArgoJPanel
-    implements TabModelTarget, GraphSelectionListener, ModeChangeListener,
-    PropertyChangeListener {
+public class TabDiagram extends AbstractArgoJPanel
+        implements TabModelTarget, GraphSelectionListener, ModeChangeListener, PropertyChangeListener {
 
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(TabDiagram.class.getName());
+    private static final Logger LOG = Logger.getLogger(TabDiagram.class.getName());
 
     /**
      * The diagram object.
@@ -115,7 +111,7 @@ public class TabDiagram
     /**
      * The GEF JGraph in where the figs are painted.
      */
-    private JGraph graph;
+    private JGraph graph = new DnDJGraph();
 
     /**
      * Prevents target event cycles between this and the TargetManager.
@@ -142,8 +138,11 @@ public class TabDiagram
      */
     public TabDiagram(String tag) {
         super(tag);
+
         setLayout(new BorderLayout());
-        graph = new DnDJGraph();
+
+        // TODO update background color of graph / LayerGrid - needs new GEF version
+
         graph.setDrawingSize((612 - 30) * 2, (792 - 55 - 20) * 2);
         // TODO: should update to size of diagram contents
 
@@ -273,9 +272,10 @@ public class TabDiagram
     public void selectionChanged(GraphSelectionEvent gse) {
         if (!updatingSelection) {
             updatingSelection = true;
+
+            @SuppressWarnings("unchecked")
             List<Fig> selections = gse.getSelections();
-            ActionCut.getInstance().setEnabled(
-                    selections != null && !selections.isEmpty());
+            ActionCut.getInstance().setEnabled(selections != null && !selections.isEmpty());
 
             // TODO: If ActionCopy is no longer a singleton, how shall
             //       this work?
@@ -286,11 +286,10 @@ public class TabDiagram
              * != null && !Globals.clipBoard.isEmpty());
              */
             // the old selection
-            List currentSelection =
-                TargetManager.getInstance().getTargets();
+            List<?> currentSelection = TargetManager.getInstance().getTargets();
 
-            List removedTargets = new ArrayList(currentSelection);
-            List addedTargets = new ArrayList();
+            List<?> removedTargets = new ArrayList<>(currentSelection);
+            List<Object> addedTargets = new ArrayList<>();
             for (Object selection : selections) {
                 Object owner = TargetManager.getInstance().getOwner(selection);
                 if (currentSelection.contains(owner)) {
@@ -418,6 +417,7 @@ public class TabDiagram
      * on the diagram changes to match.
      * @param targets
      */
+    @SuppressWarnings("deprecation")
     private void select(Object[] targets) {
         LayerManager manager = graph.getEditor().getLayerManager();
         List<Fig> figList = new ArrayList<Fig>();
@@ -464,16 +464,13 @@ public class TabDiagram
 
         // This checks the order in addition to the contents
         // Is that really what we want here? - tfm 20070603
-	if (!figList.equals(graph.selectedFigs())) {
+        if (!figList.equals(graph.selectedFigs())) {
             graph.deselectAll();
             graph.select(new Vector<Fig>(figList));
-	}
+        }
     }
 
-    /**
-     * The UID.
-     */
-    private static final long serialVersionUID = -3305029387374936153L;
+    private static final long serialVersionUID = 1L;
 
     public void propertyChange(PropertyChangeEvent arg0) {
         // Any Swing work done here needs to be queued to the AWT thread
@@ -497,6 +494,7 @@ public class TabDiagram
  * The ArgoUML editor.
  */
 class ArgoEditor extends Editor {
+
     private RenderingHints  argoRenderingHints;
 
     /**
@@ -505,7 +503,7 @@ class ArgoEditor extends Editor {
      * @param d The Diagram that this editor works in.
      */
     public ArgoEditor(Diagram d) {
-	super(d);
+        super(d);
         setupRenderingHints();
     }
 
@@ -516,7 +514,7 @@ class ArgoEditor extends Editor {
      * @param c The component.
      */
     public ArgoEditor(GraphModel gm, JComponent c) {
-	super(gm, c);
+        super(gm, c);
         setupRenderingHints();
     }
 
@@ -525,14 +523,14 @@ class ArgoEditor extends Editor {
      */
     @Override
     public void mouseEntered(MouseEvent me) {
-	if (getActiveTextEditor() != null) {
+        if (getActiveTextEditor() != null) {
             getActiveTextEditor().requestFocus();
         }
-	translateMouseEvent(me);
-	Globals.curEditor(this);
-	pushMode((FigModifyingMode) Globals.mode());
-	setUnderMouse(me);
-	_modeManager.mouseEntered(me);
+        translateMouseEvent(me);
+        Globals.curEditor(this);
+        pushMode((FigModifyingMode) Globals.mode());
+        setUnderMouse(me);
+        _modeManager.mouseEntered(me);
     }
 
     /*
@@ -540,29 +538,27 @@ class ArgoEditor extends Editor {
      */
     @Override
     public void mouseMoved(MouseEvent me) {
-	//- RedrawManager.lock();
-	translateMouseEvent(me);
-	Globals.curEditor(this);
-	setUnderMouse(me);
+        // - RedrawManager.lock();
+        translateMouseEvent(me);
+        Globals.curEditor(this);
+        setUnderMouse(me);
         Fig currentFig = getCurrentFig();
-	if (currentFig != null && Globals.getShowFigTips()) {
-	    String tip = currentFig.getTipString(me);
-	    if (tip != null && (getJComponent() != null)) {
-	        JComponent c = getJComponent();
-	        if (c.getToolTipText() == null
-		    || !(c.getToolTipText().equals(tip))) {
-	            c.setToolTipText(tip);
-	        }
+        if (currentFig != null && Globals.getShowFigTips()) {
+            String tip = currentFig.getTipString(me);
+            if (tip != null && (getJComponent() != null)) {
+                JComponent c = getJComponent();
+                if (c.getToolTipText() == null || !(c.getToolTipText().equals(tip))) {
+                    c.setToolTipText(tip);
+                }
             }
-	} else if (getJComponent() != null
-		   && getJComponent().getToolTipText() != null) {
-            getJComponent().setToolTipText(null); //was ""
-	}
+        } else if (getJComponent() != null && getJComponent().getToolTipText() != null) {
+            getJComponent().setToolTipText(null); // was ""
+        }
 
-	_selectionManager.mouseMoved(me);
-	_modeManager.mouseMoved(me);
-	//- RedrawManager.unlock();
-	//- _redrawer.repairDamage();
+        _selectionManager.mouseMoved(me);
+        _modeManager.mouseMoved(me);
+        // - RedrawManager.unlock();
+        // - _redrawer.repairDamage();
     }
 
     /*
@@ -580,11 +576,11 @@ class ArgoEditor extends Editor {
         if (g instanceof Graphics2D) {
             Graphics2D g2 = (Graphics2D) g;
             g2.setRenderingHints(argoRenderingHints);
-	    double scale = getScale();
+            double scale = getScale();
             g2.scale(scale, scale);
         }
         getLayerManager().paint(g);
-        //getLayerManager().getActiveLayer().paint(g);
+        // getLayerManager().getActiveLayer().paint(g);
         if (_canSelectElements) {
             _selectionManager.paint(g);
             _modeManager.paint(g);
@@ -592,8 +588,7 @@ class ArgoEditor extends Editor {
     }
 
     /**
-     * Construct a new set of RenderingHints to reflect current user
-     * settings.
+     * Construct a new set of RenderingHints to reflect current user settings.
      */
     private void setupRenderingHints() {
         argoRenderingHints = new RenderingHints(null);
@@ -618,8 +613,6 @@ class ArgoEditor extends Editor {
         }
     }
 
-    /**
-     * The UID.
-     */
-    private static final long serialVersionUID = -799007144549997407L;
+    private static final long serialVersionUID = 1L;
+
 }

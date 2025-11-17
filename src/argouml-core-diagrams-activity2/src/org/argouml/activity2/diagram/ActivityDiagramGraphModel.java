@@ -20,14 +20,20 @@ import java.util.List;
 import java.util.logging.Logger;
 
 import org.argouml.uml.diagram.UMLMutableGraphSupport;
+import org.tigris.gef.graph.GraphEdge;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 
+/**
+ * 
+ *
+ */
 class ActivityDiagramGraphModel extends UMLMutableGraphSupport {
 
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(ActivityDiagramGraphModel.class.getName());
+    @SuppressWarnings("unused")
+    private static final Logger LOG = Logger.getLogger(ActivityDiagramGraphModel.class.getName());
+
+    private static final long serialVersionUID = 1L;
 
     ActivityDiagramGraphModel() {
         super();
@@ -36,22 +42,45 @@ class ActivityDiagramGraphModel extends UMLMutableGraphSupport {
     /*
      * @see org.tigris.gef.graph.GraphModel#getPorts(java.lang.Object)
      */
-    public List getPorts(Object nodeOrEdge) {
-        List res = new ArrayList();
+    @Override
+    public List<NetPort> getPorts(Object nodeOrEdge) {
+        List<NetPort> res = new ArrayList<>();
         return res;
     }
 
-    public List getInEdges(Object port) {
+    @Override
+    public List<GraphEdge> getInEdges(NetPort port) {
         // TODO: Auto-generated method stub
         return null;
     }
 
-    public List getOutEdges(Object port) {
+    @Override
+    public List<GraphEdge> getOutEdges(NetPort port) {
         // TODO: Auto-generated method stub
         return null;
     }
 
-    public Object getOwner(Object port) {
-        return port;
+    @Override
+    public NetNode getOwner(NetPort port) {
+        return port.getParentNode(); // 0.14 need to test this because it used to return the port object itself
     }
+
+    @Override
+    public void changeConnectedNode(NetNode newNode, NetNode oldNode, GraphEdge edge, boolean isSource) {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public List<NetPort> getNodePorts(NetNode node) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public List<NetPort> getEdgePorts(GraphEdge nodeOrEdge) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
 }

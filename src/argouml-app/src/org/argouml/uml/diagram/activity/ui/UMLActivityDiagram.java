@@ -103,7 +103,8 @@ import org.tigris.gef.presentation.FigNode;
  *
  * TODO: Finish the work on subactivity states.
  */
-public class UMLActivityDiagram extends UMLDiagram implements ActivityDiagram {
+public class UMLActivityDiagram extends UMLDiagram 
+    implements ActivityDiagram {
 
     /**
      * Logger.

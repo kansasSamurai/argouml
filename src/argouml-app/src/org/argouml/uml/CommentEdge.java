@@ -38,25 +38,30 @@
 
 package org.argouml.uml;
 
+import java.util.List;
+
 import javax.management.Notification;
 import javax.management.NotificationBroadcasterSupport;
 
 import org.argouml.i18n.Translator;
 import org.argouml.model.Model;
 import org.argouml.model.UUIDManager;
+import org.tigris.gef.graph.GraphEdge;
+import org.tigris.gef.graph.presentation.DefaultGraphModel;
+import org.tigris.gef.graph.presentation.NetPort;
 
 
 /**
- * An object tagged as being the owner of a FigEdgeNote. Has knowledge
- * about the source and destination of the FigEdgeNote. <p>
- *
+ * An object tagged as being the owner of a FigEdgeNote. 
+ * Has knowledge about the source and destination of the FigEdgeNote. 
+ * <p>
  * The source and destination are ModelElements.
  * At least one of them is a Comment - but they may be both Comments.
  *
  * TODO: There's tons of special case code scattered around ArgoUML for this
- * one class since it is the only "owner" of a FigEdgeModelElement which is not
- * a UML element.  We should find a way to generalize this.<p>
- * 
+ * one class since it is the only "owner" of a FigEdgeModelElement that is not
+ * a UML element.  We should find a way to generalize this.
+ * <p>
  * TODO: Issue 3031 requires this class to be replaced by 
  * a similar mechanism as the n-ary association class: 
  * the node and the edges shall all have the same owner, 
@@ -65,7 +70,9 @@ import org.argouml.model.UUIDManager;
  * @since Jul 17, 2004
  * @author jaap.branderhorst@xs4all.nl
  */
-public class CommentEdge extends NotificationBroadcasterSupport {
+public class CommentEdge extends NotificationBroadcasterSupport 
+    implements GraphEdge {
+
     private Object source;
     private Object dest;
     private Object uuid;
@@ -89,8 +96,7 @@ public class CommentEdge extends NotificationBroadcasterSupport {
         }
         if (!(Model.getFacade().isAModelElement(theDest))) {
             throw new IllegalArgumentException(
-                    "The destination of the CommentEdge "
-                            + "must be a model element");
+                    "The destination of the CommentEdge must be a model element");
         }
         if (Model.getFacade().isAComment(theSource)) {
             comment = theSource;
@@ -111,6 +117,17 @@ public class CommentEdge extends NotificationBroadcasterSupport {
      */
     public Object getSource() {
         return source;
+    }
+
+    /**
+     * The destination of this CommentEdge.
+     * Simply calls getDestination() but satisfies the GraphEdge interface.
+     *
+     * @return the destination
+     */
+    @Override
+    public Object getDest() {
+        return this.getDestination();
     }
 
     /**
@@ -215,4 +232,29 @@ public class CommentEdge extends NotificationBroadcasterSupport {
         }
         this.comment = theComment;
     }
+
+    @Override
+    public List<NetPort> getPorts() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public NetPort getDestPort() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public NetPort getSourcePort() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public boolean connect(DefaultGraphModel defaultGraphModel, NetPort s, NetPort d) {
+        // TODO Auto-generated method stub
+        return false;
+    }
+
 }

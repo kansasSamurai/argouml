@@ -54,10 +54,10 @@ import org.argouml.application.helpers.ApplicationVersion;
  * @since  Argo0.11.1
  */
 final class ArgoVersion {
-    /**
-     * Version number.
-     */
-    private static final String VERSION = "PRE-0.35.2";
+
+    /** Version number */
+    private static final String VERSION = "PRE-0.35.2a";
+
     private static final String STABLE_VERSION = "0.34";
 
     /**

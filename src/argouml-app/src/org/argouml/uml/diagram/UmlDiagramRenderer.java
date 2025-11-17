@@ -61,6 +61,7 @@ import org.tigris.gef.presentation.FigNode;
  * org.tigris.gef.graph.GraphEdgeRenderer#getFigEdgeFor(Object, Map)}
  * to implement the {@link GraphEdgeRenderer} interface.
  */
+@SuppressWarnings("serial")
 public abstract class UmlDiagramRenderer
     implements GraphNodeRenderer, GraphEdgeRenderer {
 
@@ -69,10 +70,9 @@ public abstract class UmlDiagramRenderer
      *             {@link DiagramFactory#createRenderingElement(Object, Object)}
      *             which is itself unused (and now deprecated).
      */
+    @SuppressWarnings("rawtypes")
     @Deprecated
-    public FigNode getFigNodeFor(
-	    Object node, int x, int y,
-	    Map styleAttributes) {
+    public FigNode getFigNodeFor(Object node, int x, int y, Map styleAttributes) {
         return null;
 //        if (node == null) {
 //            throw new IllegalArgumentException(
@@ -186,6 +186,7 @@ public abstract class UmlDiagramRenderer
      * @param fig the fig to style.
      * @param attributeMap a map of name value pairs
      */
+    @SuppressWarnings("unused")
     private void setStyleAttributes(Fig fig, Map<String, String> attributeMap) {
         String name;
         String value;
@@ -221,6 +222,7 @@ public abstract class UmlDiagramRenderer
      * a GraphModel argument in the subclasses of this class.
      * @see org.tigris.gef.graph.GraphEdgeRenderer#getFigEdgeFor(java.lang.Object, java.util.Map)
      */
+    @SuppressWarnings("rawtypes")
     @Deprecated
     public FigEdge getFigEdgeFor(Object edge, Map styleAttributes) {
         return null;
@@ -329,6 +331,7 @@ public abstract class UmlDiagramRenderer
      * @param modelElement the model element to find presentation for
      * @return the FigNode presentation of the model element
      */
+    @SuppressWarnings("deprecation")
     protected FigNode getNodePresentationFor(Layer lay, Object modelElement) {
         assert modelElement != null : "A modelElement must be supplied";
         for (Object fig : lay.getContentsNoEdges()) {
@@ -349,30 +352,39 @@ public abstract class UmlDiagramRenderer
     }
     
     
-    protected FigNode getFigNodeForAssociationEnd(
-            final ArgoDiagram diagram,
-            final Object associationEnd) {
+    protected FigNode getFigNodeForAssociationEnd(final ArgoDiagram diagram, final Object associationEnd) {
         final Object element; 
-        element = 
-            Model.getFacade().getClassifier(associationEnd);
+        element = Model.getFacade().getClassifier(associationEnd);
         return getNodePresentationFor(diagram.getLayer(), element);
     }
-    
+
+    /**
+     * 0.14 - adding this javadoc
+     * This is (currently?) not an interface method, but as its name states,
+     * this adds the given edge Fig(ure) to the given Layer for the given
+     * edge Model object.
+     * 
+     * @param lay
+     * @param newEdge
+     * @param edge
+     */
     protected void addEdge(Layer lay, FigEdge newEdge, Object edge) {
         if (newEdge == null) {
             throw new IllegalArgumentException(
                     "Don't know how to create FigEdge for model type "
                     + edge.getClass().getName());
         }
-        
+
         setPorts(lay, newEdge);
 
         assert newEdge != null : "There has been no FigEdge created";
 
+// 0.14 - the following was 0.13 commented out?
 //        newEdge.setDiElement(
 //            GraphChangeAdapter.getInstance().createElement(gm, edge));
 
-        assert newEdge != null : "There has been no FigEdge created";
+        assert newEdge != null 
+            : "There has been no FigEdge created";
         assert (newEdge.getDestFigNode() != null) 
             : "The FigEdge has no dest node";
         assert (newEdge.getDestPortFig() != null) 
@@ -384,4 +396,5 @@ public abstract class UmlDiagramRenderer
 
         lay.add(newEdge);
     }
+
 }

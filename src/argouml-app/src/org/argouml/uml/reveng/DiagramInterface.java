@@ -56,11 +56,12 @@ import org.argouml.uml.diagram.ui.FigCompartment;
 import org.argouml.uml.diagram.ui.FigNodeModelElement;
 import org.tigris.gef.base.Editor;
 import org.tigris.gef.base.LayerPerspective;
+import org.tigris.gef.graph.presentation.NetNode;
 import org.tigris.gef.presentation.Fig;
 
 /**
- * Instances of this class interface the current Class diagram.<p>
- *
+ * Instances of this class interface the current Class diagram.
+ * <p>
  * This class is used by the import mechanism to create packages,
  * interfaces and classes within the diagrams.
  * It is also used to find the correct diagram to work in.
@@ -70,11 +71,11 @@ import org.tigris.gef.presentation.Fig;
  */
 public class DiagramInterface {
 
-    private static final char DIAGRAM_NAME_SEPARATOR = '_';
-    private static final String DIAGRAM_NAME_SUFFIX = "classes";
+    private static final Logger LOG = Logger.getLogger(DiagramInterface.class.getName());
 
-    private static final Logger LOG =
-        Logger.getLogger(DiagramInterface.class.getName());
+    private static final char DIAGRAM_NAME_SEPARATOR = '_';
+
+    private static final String DIAGRAM_NAME_SUFFIX = "classes";
 
     private Editor currentEditor;
 
@@ -82,8 +83,7 @@ public class DiagramInterface {
      * To know what diagrams we have to layout after the import,
      * we store them in this list.
      */
-    private List<ArgoDiagram> modifiedDiagrams =
-        new ArrayList<ArgoDiagram>();
+    private List<ArgoDiagram> modifiedDiagrams = new ArrayList<ArgoDiagram>();
 
     /**
      * The current GraphModel of the current classdiagram.
@@ -108,10 +108,9 @@ public class DiagramInterface {
      * @param editor The editor to operate on.
      */
     public DiagramInterface(Editor editor) {
-  	currentEditor = editor;
-  	LayerPerspective layer =
-  	    (LayerPerspective) editor.getLayerManager().getActiveLayer();
-  	currentProject = ((ArgoDiagram) layer.getDiagram()).getProject();
+        currentEditor = editor;
+        LayerPerspective layer = (LayerPerspective) editor.getLayerManager().getActiveLayer();
+        currentProject = ((ArgoDiagram) layer.getDiagram()).getProject();
     }
 
     /**
@@ -130,7 +129,7 @@ public class DiagramInterface {
      * @return The current editor.
      */
     Editor getEditor() {
-	return currentEditor;
+        return currentEditor;
     }
 
     /**
@@ -172,13 +171,13 @@ public class DiagramInterface {
      */
     public void addPackage(Object newPackage) {
         if (!isInDiagram(newPackage)) {
-            if (currentGM.canAddNode(newPackage)) {
+            if (currentGM.canAddNode((NetNode) newPackage)) {
                 DiagramElement newPackageFig =
                     currentDiagram.createDiagramElement(
                         newPackage,
                         new Rectangle(0, 0, 0, 0));
                 currentLayer.add((FigNodeModelElement) newPackageFig);
-                currentGM.addNode(newPackage);
+                currentGM.addNode((NetNode) newPackage);
                 currentLayer.putInPosition((FigNodeModelElement) newPackageFig);
             }
         }
@@ -245,8 +244,8 @@ public class DiagramInterface {
         }
         ArgoDiagram m = currentProject.getDiagram(getDiagramName(name));
         if (m != null) {
-            // The diagram already exists in this project. Select it
-            // as the current target.
+            // The diagram already exists in this project. 
+            // Select it as the current target.
             setCurrentDiagram(m);
         } else {
             // Otherwise create a new classdiagram for the package.
@@ -268,8 +267,8 @@ public class DiagramInterface {
         if (currentProject == null) {
             throw new RuntimeException("current project not set yet");
         }
-        ArgoDiagram d = DiagramFactory.getInstance().createDiagram(
-                DiagramFactory.DiagramType.Class,
+        @SuppressWarnings("deprecation")
+        ArgoDiagram d = DiagramFactory.getInstance().createDiagram(DiagramFactory.DiagramType.Class,
                 ns == null ? currentProject.getRoot() : ns, null);
 
         try {
@@ -301,11 +300,10 @@ public class DiagramInterface {
      */
     private void addClassifier(Object classifier, boolean minimise) {
         // if the classifier is not in the current diagram, add it:
-        if (currentGM.canAddNode(classifier)) {
+        if (currentGM.canAddNode((NetNode) classifier)) {
             FigClassifierBox newFig =
                 (FigClassifierBox) currentDiagram.createDiagramElement(
-                        classifier,
-                        new Rectangle(0, 0, 0, 0));
+                        classifier, new Rectangle(0, 0, 0, 0));
 
             /*
              * The following calls are ORDER DEPENDENT. Not sure why, but the
@@ -313,21 +311,15 @@ public class DiagramInterface {
              * duplicate figures in the diagram. - tfm
              */
             currentLayer.add(newFig);
-            currentGM.addNode(classifier);
+            currentGM.addNode((NetNode) classifier);
             currentLayer.putInPosition(newFig);
 
-            if (Model.getUmlFactory().isContainmentValid(
-                    Model.getMetaTypes().getOperation(),
-                    classifier)) {
-                FigCompartment ops =
-                    newFig.getCompartment(Model.getMetaTypes().getOperation());
+            if (Model.getUmlFactory().isContainmentValid(Model.getMetaTypes().getOperation(), classifier)) {
+                FigCompartment ops = newFig.getCompartment(Model.getMetaTypes().getOperation());
                 newFig.setCompartmentVisible(ops, !minimise);
             }
-            if (Model.getUmlFactory().isContainmentValid(
-                    Model.getMetaTypes().getAttribute(),
-                    classifier)) {
-                FigCompartment atts =
-                    newFig.getCompartment(Model.getMetaTypes().getAttribute());
+            if (Model.getUmlFactory().isContainmentValid(Model.getMetaTypes().getAttribute(), classifier)) {
+                FigCompartment atts = newFig.getCompartment(Model.getMetaTypes().getAttribute());
                 newFig.setCompartmentVisible(atts, !minimise);
             }
 
@@ -337,7 +329,8 @@ public class DiagramInterface {
             // so we are on a second pass,
             // find the fig for this class can update its visible state.
             FigClassifierBox existingFig = null;
-            List figs = currentLayer.getContentsNoEdges();
+            @SuppressWarnings("deprecation")
+            List<?> figs = currentLayer.getContentsNoEdges();
             for (int i = 0; i < figs.size(); i++) {
                 Fig fig = (Fig) figs.get(i);
                 if (classifier == fig.getOwner()) {
@@ -350,14 +343,14 @@ public class DiagramInterface {
         // add edges
         // for a 2-pass r.e. process we might have already added the
         // class but not its edges
-	currentGM.addNodeRelatedEdges(classifier);
+        currentGM.addNodeRelatedEdges((NetNode) classifier);
     }
 
     /**
      * Add a interface to the current diagram.
      *
      * @param newInterface The interface to add.
-     * @param minimise minimise the class fig by hiding compartiments
+     * @param minimise minimise the class fig by hiding compartments
      *                 (of attributes and operations)
      */
     public void addInterface(Object newInterface, boolean minimise) {
@@ -371,7 +364,7 @@ public class DiagramInterface {
      *
      */
     public void createRootClassDiagram() {
-	selectClassDiagram(null, "");
+        selectClassDiagram(null, "");
     }
 
     /**
@@ -393,24 +386,3 @@ public class DiagramInterface {
     }
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

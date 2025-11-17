@@ -50,7 +50,8 @@ import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import org.tigris.gef.util.Localizer;
+import org.argouml.bridge.GefUtil;
+
 
 /**
  * The API class to the localization. All localization calls goes through
@@ -135,14 +136,8 @@ public final class Translator {
                     System.getProperty("user.country", "")));
         }
 
-        /* TODO: This is using internal knowledge of GEF.  It should
-         * handle this itself. - tfm
-         * MVW: Move into something like Main.initGEF() */
-        Localizer.addResource("GefBase",
-                              "org.tigris.gef.base.BaseResourceBundle");
-        Localizer.addResource(
-                "GefPres",
-                "org.tigris.gef.presentation.PresentationResourceBundle");
+        GefUtil.addResource("GefBase", "org.tigris.gef.base.BaseResourceBundle");
+        GefUtil.addResource("GefPres", "org.tigris.gef.presentation.PresentationResourceBundle");
     }
 
     /*
@@ -165,9 +160,9 @@ public final class Translator {
 
         // TODO: This is using internal knowledge of GEF.  It should
         // handle this itself. - tfm
-        Localizer.addResource("GefBase",
+        GefUtil.addResource("GefBase",
 			      "org.tigris.gef.base.BaseResourceBundle");
-        Localizer.addResource(
+        GefUtil.addResource(
 		"GefPres",
 		"org.tigris.gef.presentation.PresentationResourceBundle");
     }
@@ -275,23 +270,17 @@ public final class Translator {
                     "Resource {0} not found in the default class loader.",
                     resource);
 
-	    Iterator iter = classLoaders.iterator();
-	    while (iter.hasNext()) {
-		ClassLoader cl = (ClassLoader) iter.next();
-		try {
-            LOG.log(Level.FINE,
-                    "Loading {0} from {1}",
-                    new Object[]{resource, cl});
-		    bundle =
-			ResourceBundle.getBundle(resource,
-						 Locale.getDefault(),
-						 cl);
-		    break;
-		} catch (MissingResourceException e2) {
-                    LOG.log(Level.FINE,
-                            "Resource " + resource + " not found in " + cl);
-		}
-	    }
+            Iterator<ClassLoader> iter = classLoaders.iterator();
+            while (iter.hasNext()) {
+                ClassLoader cl = (ClassLoader) iter.next();
+                try {
+                    LOG.log(Level.FINE, "Loading {0} from {1}", new Object[] { resource, cl });
+                    bundle = ResourceBundle.getBundle(resource, Locale.getDefault(), cl);
+                    break;
+                } catch (MissingResourceException e2) {
+                    LOG.log(Level.FINE, "Resource " + resource + " not found in " + cl);
+                }
+            }
         }
 
         bundles.put(name, bundle);
@@ -353,7 +342,7 @@ public final class Translator {
 
         String name = getName(key);
         if (name == null) {
-            return Localizer.localize("UMLMenu", key);
+            return GefUtil.localize("UMLMenu", key);
         }
 
         loadBundle(name);

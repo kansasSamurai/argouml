@@ -38,18 +38,19 @@
 
 package org.argouml.application.api;
 
+import org.argouml.bridge.GefUtil;
 import org.argouml.configuration.Configuration;
 import org.argouml.configuration.ConfigurationKey;
 
 /**
  * The <code>Argo</code> class provides static methods and definitions
- * that can be used as helpers throughout the Argo code.<p>
- *
- * This class is a variation of the <em>Expert</em> design pattern
- * [Grand].  By incorporating a number of unrelated but commonly
+ * that can be used as helpers throughout the Argo code.
+ * <p>
+ * This class is a variation of the <em>Expert</em> design pattern [Grand].  
+ * By incorporating a number of unrelated but commonly
  * used methods in a single class, it attempts to decrease the
- * complexity of the overall code while increasing its own complexity.<p>
- *
+ * complexity of the overall code while increasing its own complexity.
+ * <p>
  * These include
  * <ul>
  * <li>definitions of configuration keys
@@ -71,26 +72,23 @@ public final class Argo {
     /**
      * Key for default startup directory.
      */
-    public static final ConfigurationKey KEY_STARTUP_DIR =
-	Configuration.makeKey("default", "user", "dir");
+    public static final ConfigurationKey KEY_STARTUP_DIR = Configuration.makeKey("default", "user", "dir");
 
     /**
      * Key to show splash screen.
      */
-    public static final ConfigurationKey KEY_SPLASH =
-	Configuration.makeKey("init", "splash");
+    public static final ConfigurationKey KEY_SPLASH = Configuration.makeKey("init", "splash");
 
     /**
      * Key to report usage statistics.
      */
-    public static final ConfigurationKey KEY_EDEM =
-	Configuration.makeKey("init", "edem");
+    public static final ConfigurationKey KEY_EDEM = Configuration.makeKey("init", "edem");
 
     /**
      * Key for last saved project URI.
      */
-    public static final ConfigurationKey KEY_MOST_RECENT_PROJECT_FILE =
-	Configuration.makeKey("project", "mostrecent", "file");
+    public static final ConfigurationKey KEY_MOST_RECENT_PROJECT_FILE = 
+        Configuration.makeKey("project", "mostrecent", "file");
 
     /**
      * Key for last generated class/classes directory.
@@ -102,37 +100,37 @@ public final class Argo {
      * Key to reload last saved project on startup.
      */
     public static final ConfigurationKey KEY_RELOAD_RECENT_PROJECT =
-	Configuration.makeKey("init", "project", "loadmostrecent");
+        Configuration.makeKey("init", "project", "loadmostrecent");
 
     /**
      * Key for number of last recently used file entries in menu list.
      */
     public static final ConfigurationKey KEY_NUMBER_LAST_RECENT_USED =
-	Configuration.makeKey("project", "mostrecent", "maxNumber");
+        Configuration.makeKey("project", "mostrecent", "maxNumber");
 
     /**
      * Key for screen top.
      */
     public static final ConfigurationKey KEY_SCREEN_TOP_Y =
-	Configuration.makeKey("screen", "top");
+        Configuration.makeKey("screen", "top");
 
     /**
      * Key for screen left.
      */
     public static final ConfigurationKey KEY_SCREEN_LEFT_X =
-	Configuration.makeKey("screen", "left");
+        Configuration.makeKey("screen", "left");
 
     /**
      * Key for screen width.
      */
     public static final ConfigurationKey KEY_SCREEN_WIDTH =
-	Configuration.makeKey("screen", "width");
+        Configuration.makeKey("screen", "width");
 
     /**
      * Key for screen height.
      */
     public static final ConfigurationKey KEY_SCREEN_HEIGHT =
-	Configuration.makeKey("screen", "height");
+        Configuration.makeKey("screen", "height");
 
     /**
      * Key for screen extended state, i.e. NORMAL, MAXIMIZED;
@@ -145,25 +143,25 @@ public final class Argo {
      * Key for southwest pane width.
      */
     public static final ConfigurationKey KEY_SCREEN_SOUTHWEST_WIDTH =
-	Configuration.makeKey("screen", "southwest", "width");
+        Configuration.makeKey("screen", "southwest", "width");
 
     /**
      * Key for northwest pane width.
      */
     public static final ConfigurationKey KEY_SCREEN_NORTHWEST_WIDTH =
-	Configuration.makeKey("screen", "northwest", "width");
+        Configuration.makeKey("screen", "northwest", "width");
 
     /**
      * Key for southeast pane width.
      */
     public static final ConfigurationKey KEY_SCREEN_SOUTHEAST_WIDTH =
-	Configuration.makeKey("screen", "southeast", "width");
+        Configuration.makeKey("screen", "southeast", "width");
 
     /**
      * Key for northeast pane width.
      */
     public static final ConfigurationKey KEY_SCREEN_NORTHEAST_WIDTH =
-	Configuration.makeKey("screen", "northeast", "width");
+        Configuration.makeKey("screen", "northeast", "width");
 
     /**
      * Key for west pane width.
@@ -375,7 +373,7 @@ public final class Argo {
     public static final int SCOPE_PROJECT = 1;
 
     /**
-     * Don't let this class be instantiated.
+     * Do not let this class be instantiated.
      */
     private Argo() {
     }
@@ -386,11 +384,8 @@ public final class Argo {
      * @param dir the directory to save
      */
     public static void setDirectory(String dir) {
-	// Store in the user configuration, and
-	// let gef know also.
-	org.tigris.gef.base.Globals.setLastDirectory(dir);
-
-	// Configuration.setString(KEY_STARTUP_DIR, dir);
+        // Store in the user configuration, and let gef know also.
+        GefUtil.setLastDirectory(dir);
     }
 
     /**
@@ -399,26 +394,24 @@ public final class Argo {
      * @return the startup directory
      */
     public static String getDirectory() {
-	// Use the configuration if it exists, otherwise
-	// use what gef thinks.
-	return Configuration.getString(KEY_STARTUP_DIR,
-				       org.tigris.gef.base.Globals
-				           .getLastDirectory());
+        // Use the configuration if it exists, otherwise use what gef thinks.
+        return Configuration.getString(KEY_STARTUP_DIR, GefUtil.getLastDirectory());
     }
 
     static {
-	if (System.getProperty(ARGO_CONSOLE_SUPPRESS) != null) {
-//            Category.getRoot().getLoggerRepository().setThreshold(Level.OFF);
-// TODO: Find the proper implementation in java.util.logging API	    
-	}
+        if (System.getProperty(ARGO_CONSOLE_SUPPRESS) != null) {
+            //            Category.getRoot().getLoggerRepository().setThreshold(Level.OFF);
+            // TODO: Find the proper implementation in java.util.logging API	    
+        }
     }
 
     /**
-     * Supply the encoding to be used throughout the persistence
-     * mechanism.
+     * Supply the encoding to be used throughout the persistence mechanism.
+     * 
      * @return the encoding.
      */
     public static String getEncoding() {
         return "UTF-8";
     }
+
 }

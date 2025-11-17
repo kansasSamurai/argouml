@@ -71,27 +71,28 @@ import org.tigris.gef.presentation.Handle;
  *
  * @author pepargouml@yahoo.es *
  */
-public class FigConcurrentRegion extends FigState
-        implements
-        MouseListener,
-        MouseMotionListener {
+public class FigConcurrentRegion extends FigState 
+    implements MouseListener, MouseMotionListener {
 
     /**
      * The horizontal margin between the region and its composite parent state.
      */
     public static final int INSET_HORZ = 3;
+
     /**
      * The vertical margin between the region and its composite parent state.
      */
     public static final int INSET_VERT = 5;
 
     private FigRect cover;
+
     /**
      * The divider line is the horizontal dashed line
      * shown at the top side for
      * every region except the first one.
      */
     private FigLine dividerline;
+
     private static Handle curHandle = new Handle(-1);
 
     private void initialize() {
@@ -126,15 +127,16 @@ public class FigConcurrentRegion extends FigState
      * @param bounds position and size
      * @param settings render settings
      */
-    public FigConcurrentRegion(Object node, Rectangle bounds, DiagramSettings
-            settings) {
+    public FigConcurrentRegion(Object node, Rectangle bounds, DiagramSettings settings) {
         super(node, bounds, settings);
+
         initialize();
+
         if (bounds != null) {
             /* We have to use the specific methods written for this Fig: 
              * This fixes issue 5070. */
-            setBounds(bounds.x - _x, bounds.y - _y, bounds.width, 
-                    bounds.height - _h, true);
+            setBounds(bounds.x - getX(), bounds.y - getY(), 
+                    bounds.width, bounds.height - getHeight(), true);
         }
         updateNameText();
     }
@@ -166,10 +168,11 @@ public class FigConcurrentRegion extends FigState
     /*
      * @see java.lang.Object#clone()
      */
+    @SuppressWarnings("deprecation")
     @Override
     public Object clone() {
         FigConcurrentRegion figClone = (FigConcurrentRegion) super.clone();
-        Iterator it = figClone.getFigs().iterator();
+        Iterator<?> it = figClone.getFigs().iterator();
         figClone.setBigPort((FigRect) it.next());
         figClone.cover = (FigRect) it.next();
         figClone.setNameFig((FigText) it.next());
@@ -181,6 +184,7 @@ public class FigConcurrentRegion extends FigState
     /*
      * @see org.tigris.gef.ui.PopupGenerator#getPopUpActions(java.awt.event.MouseEvent)
      */
+    @SuppressWarnings({ "unchecked", "rawtypes" })
     @Override
     public Vector getPopUpActions(MouseEvent me) {
         Vector popUpActions = super.getPopUpActions(me);
@@ -231,7 +235,7 @@ public class FigConcurrentRegion extends FigState
         Rectangle oldBounds = getBounds();
         Dimension nameDim = getNameFig().getMinimumSize();
         int adjacentindex = -1;
-        List regionsList = null;
+        List<?> regionsList = null;
         int index = 0;
         if (getEnclosingFig() != null) {
             x = oldBounds.x;
@@ -567,7 +571,7 @@ public class FigConcurrentRegion extends FigState
         // that should actually not be allowed - Bob
         if (eName == "incoming" || eName == "outgoing") {
             final Object owner = getOwner();
-            final Collection transactions = (Collection) event.getNewValue();
+            final Collection<?> transactions = (Collection<?>) event.getNewValue();
             if (!transactions.isEmpty()) {
                 final Object transition = transactions.iterator().next();
                 if (eName == "incoming") {

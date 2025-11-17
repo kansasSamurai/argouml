@@ -33,12 +33,15 @@ import org.tigris.gef.presentation.Fig;
  */
 public class FigNode extends FigNodeModelElement {
 
-    protected static final int DEPTH = 20;
     private static final int WIDTH = 200;
     private static final int HEIGHT = 180;
     private static final int MIN_WIDTH = 80;
     private static final int MIN_HEIGHT = 80;
     private static final int MARGIN = 2;
+
+    protected static final int DEPTH = 20;
+
+    private static final long serialVersionUID = 1L;
 
     @Override
     protected Fig createBigPortFig() {
@@ -91,10 +94,8 @@ public class FigNode extends FigNodeModelElement {
         getNameFig().setBounds(
                 x + getLeftMargin(), getStereotypeFig().getY() + stereoDim.height + 1,
                 w - getLeftMargin() - getRightMargin(), nameDim.height);
-        _x = x;
-        _y = y;
-        _w = w;
-        _h = h;
+        this.setBoundsNoEvent(x, y, w, h);
+
         updateEdges();
     }
 
@@ -113,10 +114,11 @@ public class FigNode extends FigNodeModelElement {
     }
     
     public Rectangle getTrapRect() {
-        return new Rectangle(_x, _y + DEPTH, _w - DEPTH, _h - DEPTH);
+        return new Rectangle(getX(), getY() + DEPTH, getWidth() - DEPTH, getHeight() - DEPTH);
     }
 
     @Override
+    @SuppressWarnings({ "unchecked", "rawtypes" })
     public Vector getPopUpActions(MouseEvent me) {
         Vector popUpActions = super.getPopUpActions(me);
         popUpActions.add(
@@ -147,6 +149,8 @@ public class FigNode extends FigNodeModelElement {
 
         private final int depth;
 
+        private static final long serialVersionUID = 1L;
+
         public FigCube(int x, int y, int w, int h, int d) {
             super(x, y, w, h);
             depth = d;
@@ -156,6 +160,11 @@ public class FigNode extends FigNodeModelElement {
 
             final Color fillColor = getFillColor();
             final Color lineColor = getLineColor();
+
+            int _x = getX();
+            int _y = getY();
+            int _w = getWidth();
+            int _h = getHeight();
 
             g.setColor(fillColor);
             Polygon p = new Polygon();

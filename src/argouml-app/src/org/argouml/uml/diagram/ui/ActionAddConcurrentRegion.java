@@ -63,6 +63,7 @@ import org.tigris.gef.base.Globals;
 import org.tigris.gef.base.LayerDiagram;
 import org.tigris.gef.graph.GraphModel;
 import org.tigris.gef.graph.MutableGraphModel;
+import org.tigris.gef.graph.presentation.NetNode;
 import org.tigris.gef.presentation.Fig;
 
 //TODO: There is a cyclic dependency between this class and FigConcurrentRegion
@@ -80,10 +81,9 @@ import org.tigris.gef.presentation.Fig;
  */
 public class ActionAddConcurrentRegion extends UndoableAction {
 
+    private static final Logger LOG = Logger.getLogger(ActionAddConcurrentRegion.class.getName());
 
-    /** logger */
-    private static final Logger LOG =
-        Logger.getLogger(ActionAddConcurrentRegion.class.getName());
+    private static final long serialVersionUID = 1L;
 
     /**
      * Constructor
@@ -119,23 +119,20 @@ public class ActionAddConcurrentRegion extends UndoableAction {
         try {
             /*Here the actions to divide a region*/
             Fig f = TargetManager.getInstance().getFigTarget();
-
             if (Model.getFacade().isAConcurrentRegion(f.getOwner())) {
                 f = f.getEnclosingFig();
             }
 
             final FigCompositeState figCompositeState = (FigCompositeState) f;
 
-            final List<FigConcurrentRegion> regionFigs =
-                ((List<FigConcurrentRegion>) f.getEnclosedFigs().clone());
+            @SuppressWarnings("unchecked")
+            final List<FigConcurrentRegion> regionFigs = ((List<FigConcurrentRegion>) f.getEnclosedFigs().clone());
             final Object umlCompositeState = figCompositeState.getOwner();
             Editor editor = Globals.curEditor();
-            GraphModel gm = editor.getGraphModel();
-            LayerDiagram lay =
-                ((LayerDiagram) editor.getLayerManager().getActiveLayer());
+            GraphModel<?, ?, ?> gm = editor.getGraphModel();
+            LayerDiagram lay = ((LayerDiagram) editor.getLayerManager().getActiveLayer());
 
-            Rectangle rName =
-                ((FigNodeModelElement) f).getNameFig().getBounds();
+            Rectangle rName = ((FigNodeModelElement) f).getNameFig().getBounds();
             Rectangle rFig = f.getBounds();
             if (!(gm instanceof MutableGraphModel)) {
                 return;
@@ -169,8 +166,8 @@ public class ActionAddConcurrentRegion extends UndoableAction {
                 firstRegionFig.setLayer(lay);
                 lay.add(firstRegionFig);
 
-                if (mgm.canAddNode(umlRegion1)) {
-                    mgm.getNodes().add(umlRegion1);
+                if (mgm.canAddNode((NetNode) umlRegion1)) {
+                    mgm.getNodes().add((NetNode) umlRegion1);
                     mgm.fireNodeAdded(umlRegion1);
                 }
 
@@ -208,8 +205,8 @@ public class ActionAddConcurrentRegion extends UndoableAction {
             newRegionFig.setLayer(lay);
             lay.add(newRegionFig);
             editor.getSelectionManager().select(f);
-            if (mgm.canAddNode(umlRegion2)) {
-                mgm.getNodes().add(umlRegion2);
+            if (mgm.canAddNode((NetNode) umlRegion2)) {
+                mgm.getNodes().add((NetNode) umlRegion2);
                 mgm.fireNodeAdded(umlRegion2);
             }
 

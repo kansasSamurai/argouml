@@ -61,8 +61,6 @@ import javax.swing.event.EventListenerList;
 import org.argouml.application.api.AbstractArgoJPanel;
 import org.argouml.i18n.Translator;
 import org.argouml.model.Model;
-import org.argouml.swingext.LeftArrowIcon;
-import org.argouml.swingext.UpArrowIcon;
 import org.argouml.ui.ProjectBrowser.Position;
 import org.argouml.ui.targetmanager.TargetEvent;
 import org.argouml.ui.targetmanager.TargetListener;
@@ -73,27 +71,23 @@ import org.tigris.swidgets.Orientable;
 import org.tigris.swidgets.Orientation;
 
 /**
- * The lower-right pane of the main ArgoUML window, which shows
- * the details of a selected model element. <p>
- *
+ * The lower-right pane of the main ArgoUML window, 
+ * which shows the details of a selected model element. 
+ * <p>
  * This panel has several tabs that show details of the selected
  * ToDoItem, or the selected model element in the Explorer (NavigatorPane),
- * or the MultiEditorPane. <p>
- *
+ * or the MultiEditorPane. 
+ * <p>
  * There are requests to have the cursor automatically
  * be set to the primary field.
  */
-public class DetailsPane
-    extends JPanel
-    implements ChangeListener, MouseListener,
-	       Orientable,
-	       TargetListener {
+public class DetailsPane extends JPanel 
+    implements ChangeListener, MouseListener, Orientable, TargetListener {
 
-    /**
-     * Logger.
-     */
     private static final Logger LOG =
         Logger.getLogger(DetailsPane.class.getName());
+
+    private static final long serialVersionUID = 1L;
 
     /**
      * The top level pane, which is a tabbed pane.
@@ -104,7 +98,6 @@ public class DetailsPane
      * The current target.
      */
     private Object currentTarget;
-
 
     /**
      * The list of all the tabs, which are JPanels, in the JTabbedPane tabs.
@@ -343,7 +336,7 @@ public class DetailsPane
             JPanel tab =
                 tabPanelList.isEmpty() ? null : (JPanel) tabPanelList.get(0);
             if (!(tab instanceof TabToDoTarget)) {
-                Iterator it = tabPanelList.iterator();
+                Iterator<JPanel> it = tabPanelList.iterator();
                 while (it.hasNext()) {
                     Object o = it.next();
                     if (o instanceof TabToDoTarget) {
@@ -426,7 +419,7 @@ public class DetailsPane
      * @param c the given class
      * @param p the given property panel
      */
-    public void addToPropTab(Class c, PropPanel p) {
+    public void addToPropTab(Class<?> c, PropPanel p) {
         for (JPanel panel : tabPanelList) {
             if (panel instanceof TabProps) {
                 ((TabProps) panel).addPanel(c, p);
@@ -600,15 +593,15 @@ public class DetailsPane
         }
     }
 
-    /**
-     * Graphic that goes on the tab label.
-     */
-    private Icon upArrowIcon = new UpArrowIcon();
-
-    /**
-     * Graphic that goes on the tab label.
-     */
-    private Icon leftArrowIcon = new LeftArrowIcon();
+//    /**
+//     * Graphic that goes on the tab label.
+//     */
+//    private Icon upArrowIcon = new UpArrowIcon();
+//
+//    /**
+//     * Graphic that goes on the tab label.
+//     */
+//    private Icon leftArrowIcon = new LeftArrowIcon();
 
     /*
      * @see org.tigris.swidgets.Orientable#setOrientation(org.tigris.swidgets.Orientation)

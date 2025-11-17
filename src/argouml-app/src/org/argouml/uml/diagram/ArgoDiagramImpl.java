@@ -70,8 +70,11 @@ import org.argouml.util.ItemUID;
 import org.tigris.gef.base.Diagram;
 import org.tigris.gef.base.Editor;
 import org.tigris.gef.base.LayerPerspective;
+import org.tigris.gef.graph.GraphEdge;
 import org.tigris.gef.graph.GraphModel;
 import org.tigris.gef.graph.MutableGraphSupport;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 import org.tigris.gef.presentation.Fig;
 import org.tigris.gef.presentation.FigEdge;
 import org.tigris.gef.presentation.FigGroup;
@@ -80,48 +83,45 @@ import org.tigris.gef.undo.UndoManager;
 
 /**
  * This class represents all Diagrams within ArgoUML.
- * It is based upon the GEF Diagram.<p>
- *
+ * It is based upon the GEF Diagram.
+ * <p>
  * It adds a namespace, and the capability
- * to delete itself when its namespace is deleted. <p>
- *
+ * to delete itself when its namespace is deleted. 
+ * <p>
  * TODO: MVW: I am not sure of the following:<p>
  * The "namespace" of the diagram is e.g. used when creating new elements
  * that are shown on the diagram; they will have their namespace set
- * according this. It is NOT necessarily equal to the "owner". <p>
- *
+ * according this. It is NOT necessarily equal to the "owner". 
+ * <p>
  * MVW: I doubt all following:
  * The "namespace" of the diagram is e.g. used to register a listener
  * to the UML model, to be notified if this element is removed;
- * which will imply that this diagram has to be deleted, too. <p>
- *
- * Hence the namespace of e.g. a collaboration diagram should be the
+ * which will imply that this diagram has to be deleted, too. 
+ * <p>
+ * Hence the namespace of e.g. a collaboration diagram, should be the
  * represented classifier or, in case of a represented operation, the
- * classifier that owns this operation.
- * And the namespace of the statechart diagram should be
- * the namespace of its statemachine.
+ * classifier that owns this operation. And the namespace of the 
+ * statechart diagram should be the namespace of its statemachine.
  */
 public abstract class ArgoDiagramImpl extends Diagram
-    implements PropertyChangeListener, VetoableChangeListener, ArgoDiagram,
-    IItemUID {
+    implements PropertyChangeListener, VetoableChangeListener, ArgoDiagram, IItemUID {
 
     private ItemUID id;
 
-    /**
-     * The project this diagram is contained in.
-     */
+    /** The project that contains this diagram. */
     private Project project;
 
     protected Object namespace;
 
     private DiagramSettings settings;
 
-    private static final Logger LOG =
-        Logger.getLogger(ArgoDiagramImpl.class.getName());
+    private static final Logger LOG = Logger.getLogger(ArgoDiagramImpl.class.getName());
+
+    static final long serialVersionUID = -401219134410459387L;
 
     /**
      * Default constructor.  Used by PGML parser when diagram is first created.
-     * @deprecated for 0.27.2 by tfmorris.  The 0-arg constructor of our sub
+     * @deprecated for 0.27.2 by tfmorris.  The noarg constructor of our sub
      * classes will get called by the PGML parser, but this should not get
      * propagated up the hierarchy.  The GEF Diagram constructor implementation
      * is going to provide defaults for all missing args anyway, so we should
@@ -143,13 +143,14 @@ public abstract class ArgoDiagramImpl extends Diagram
      * The constructor.
      *
      * @param diagramName the name of the diagram
-     * @deprecated for 0.27.2 by tfmorris. Use
-     * {@link #ArgoDiagramImpl(String, GraphModel, LayerPerspective)}.
+     * @deprecated for 0.27.2 by tfmorris. 
+     * Use {@link #ArgoDiagramImpl(String, GraphModel, LayerPerspective)}.
      */
     @Deprecated
     public ArgoDiagramImpl(String diagramName) {
-        // next line patch to issue 596 (hopefully)
         super(diagramName);
+
+        // next line patch to issue 596 (hopefully)
         try {
             setName(diagramName);
         } catch (PropertyVetoException pve) { }
@@ -157,8 +158,10 @@ public abstract class ArgoDiagramImpl extends Diagram
     }
 
     /**
-     * Construct a new ArgoUML diagram.  This is the preferred form of the
-     * constructor.  If you don't know the name yet, make one up (because that's
+     * Construct a new ArgoUML diagram.<br>
+     * <em>This is the preferred form of the constructor.<em>
+     * <p>
+     * If you don't know the name yet, make one up (because that's
      * what the super classes constructors are going to do anyway).
      *
      * @param name the name of the new diagram
@@ -166,9 +169,9 @@ public abstract class ArgoDiagramImpl extends Diagram
      * @param layer layer to associate with diagram
      * (use new LayerPerspective(name, graphModel)) if you need a default
      */
-    public ArgoDiagramImpl(String name, GraphModel graphModel,
-            LayerPerspective layer) {
+    public ArgoDiagramImpl(String name, GraphModel<NetNode, GraphEdge, NetPort> graphModel, LayerPerspective layer) {
         super(name, graphModel, layer);
+
         // TODO: Do we really need to do this? Carried over from old behavior
         try {
             setName(name);
@@ -184,10 +187,12 @@ public abstract class ArgoDiagramImpl extends Diagram
     private void constructorInit() {
         // TODO: These should get replaced immediately by the creating
         // initialization code, but make sure we've got a default just in case.
+        @SuppressWarnings("deprecation")
         Project project = ProjectManager.getManager().getCurrentProject();
         if (project != null) {
             settings = project.getProjectSettings().getDefaultDiagramSettings();
         }
+
         // TODO: we should be given an Undo manager to use rather than looking
         // for a global one
         if (!(UndoManager.getInstance() instanceof DiagramUndoManager)) {
@@ -224,12 +229,6 @@ public abstract class ArgoDiagramImpl extends Diagram
     }
 
 
-    /**
-     * The UID.
-     */
-    static final long serialVersionUID = -401219134410459387L;
-
-
     public String getVetoMessage(String propertyName) {
     	if (propertyName.equals("name")) {
 	    return "Name of diagram may not exist already";
@@ -257,35 +256,37 @@ public abstract class ArgoDiagramImpl extends Diagram
 
     public void damage() {
         if (getLayer() != null && getLayer().getEditors() != null) {
-            Iterator it = getLayer().getEditors().iterator();
+            Iterator<?> it = getLayer().getEditors().iterator();
             while (it.hasNext()) {
                 ((Editor) it.next()).damageAll();
             }
         }
     }
 
-
-    public List getEdges() {
+    @Override
+    public List<GraphEdge> getEdges() {
         if (getGraphModel() != null) {
+            // TODO generics, the following has not been explicitly tested yet
             return getGraphModel().getEdges();
         }
         return super.getEdges();
     }
 
-
-    public List getNodes() {
+    @Override
+    public List<NetNode> getNodes() {
         if (getGraphModel() != null) {
+            // TODO generics, the following has not been explicitly tested yet
             return getGraphModel().getNodes();
         }
         return super.getNodes();
     }
 
-
+    @Override
     public String toString() {
         return "Diagram: " + getName();
     }
 
-
+    @SuppressWarnings({ "unchecked", "deprecation" })
     public String repair() {
         StringBuffer report = new StringBuffer(500);
 
@@ -454,8 +455,9 @@ public abstract class ArgoDiagramImpl extends Diagram
     }
 
     /**
-     * Generate a description of a Fig that would be most meaningful to a
-     * developer and the user.
+     * Generate a description of a Fig that would be 
+     * most meaningful to a developer and the user.
+     * <p>
      * This is used by the repair routines to describe the Fig that was repaired
      * <ul>
      * <li>FigComment - the text within body compartment of the Fig
@@ -496,20 +498,30 @@ public abstract class ArgoDiagramImpl extends Diagram
     }
 
 
-    public List presentationsFor(Object obj) {
-        List<Fig> presentations = new ArrayList<Fig>();
-        int figCount = getLayer().getContents().size();
-        for (int figIndex = 0; figIndex < figCount; ++figIndex) {
-            Fig fig = (Fig) getLayer().getContents().get(figIndex);
+    @Override
+    public List<Fig> presentationsFor(Object obj) {
+        final List<Fig> presentations = new ArrayList<Fig>();
+
+        // replace old school for loop below
+        for (Fig fig : getLayer().getContents()) {
             if (fig.getOwner() == obj) {
                 presentations.add(fig);
             }
         }
+        
+//        int figCount = getLayer().getContents().size();
+//        for (int figIndex = 0; figIndex < figCount; ++figIndex) {
+//            Fig fig = (Fig) getLayer().getContents().get(figIndex);
+//            if (fig.getOwner() == obj) {
+//                presentations.add(fig);
+//            }
+//        }
 
         return presentations;
     }
 
     // TODO: Move to GEF
+    @Override
     public void remove() {
         List<Fig> contents = new ArrayList<Fig>(getLayer().getContents());
         int size = contents.size();
@@ -530,9 +542,8 @@ public abstract class ArgoDiagramImpl extends Diagram
         return project;
     }
 
-    public abstract void encloserChanged(
-            FigNode enclosed, FigNode oldEncloser, FigNode newEncloser);
-	// Do nothing, override in subclass.
+    // Do nothing, override in subclass.
+    public abstract void encloserChanged(FigNode enclosed, FigNode oldEncloser, FigNode newEncloser);
 
 
     public Object getDependentElement() {
@@ -566,18 +577,18 @@ public abstract class ArgoDiagramImpl extends Diagram
     }
 
 
+    @SuppressWarnings("deprecation")
     public void setModelElementNamespace(Object modelElement, Object ns) {
         if (modelElement == null) {
             return;
         }
 
-        // If we're not provided a namespace then get it from the diagram or
-        // the root
+        // If we're not provided a namespace then get it from the diagram or the root
         if (ns == null) {
             if (getNamespace() != null) {
-        	ns = getNamespace();
+                ns = getNamespace();
             } else {
-        	ns = getProject().getRoot();
+                ns = getProject().getRoot();
             }
         }
 
@@ -624,6 +635,7 @@ public abstract class ArgoDiagramImpl extends Diagram
         return getNamespace();
     }
 
+    @SuppressWarnings("unchecked")
     public Iterator<Fig> getFigIterator() {
         return new EnumerationIterator(elements());
     }
@@ -646,10 +658,9 @@ public abstract class ArgoDiagramImpl extends Diagram
     }
 
     /**
-     * Rerender the entire diagram based on new global rendering settings.
+     * Re-render the entire diagram based on new global rendering settings.
      * <p>
-     * NOTE: Figs which define their own presentation listeners will get
-     * re-rendered twice
+     * NOTE: Figs which define their own presentation listeners will get re-rendered twice
      */
     public void renderingChanged() {
         for (Object fig : getLayer().getContents()) {
@@ -691,7 +702,9 @@ public abstract class ArgoDiagramImpl extends Diagram
 
 
     /**
-     * Receive vetoable change event. GEF will call this method with the 'name'
+     * Receive vetoable change event. 
+     * <p>
+     * GEF will call this method with the 'name'
      * property when it attempts to set the name. If this will be a duplicate
      * for the project, we can veto the requested change.
      *
@@ -700,6 +713,7 @@ public abstract class ArgoDiagramImpl extends Diagram
      *             a duplicate in the project.
      * @see java.beans.VetoableChangeListener#vetoableChange(java.beans.PropertyChangeEvent)
      */
+    @Override
     public void vetoableChange(PropertyChangeEvent evt)
         throws PropertyVetoException {
 

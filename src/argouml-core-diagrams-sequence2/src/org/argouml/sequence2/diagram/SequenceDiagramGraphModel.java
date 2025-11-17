@@ -58,22 +58,24 @@ import org.tigris.gef.base.Editor;
 import org.tigris.gef.base.Globals;
 import org.tigris.gef.base.Mode;
 import org.tigris.gef.base.ModeManager;
-import org.tigris.gef.graph.MutableGraphModel;
+import org.tigris.gef.graph.GraphEdge;
+import org.tigris.gef.graph.presentation.NetEdge;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 
 /**
  * The sequence graph model is the bridge between the UML meta-model
  * representation of the design and the graph model of GEF.
+
  * @author 5eichler@informatik.uni-hamburg.de
  * @author penyaskito
  */
-class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
-        VetoableChangeListener, PropertyChangeListener, MutableGraphModel {
+class SequenceDiagramGraphModel extends UMLMutableGraphSupport 
+    implements VetoableChangeListener, PropertyChangeListener {
 
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(SequenceDiagramGraphModel.class.getName());
+    private static final Logger LOG = Logger.getLogger(SequenceDiagramGraphModel.class.getName());
+
+    private static final long serialVersionUID = 1L;
 
     /**
      * The collaboration this sequence diagram belongs too.
@@ -85,14 +87,13 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
      */
     private Object interaction;
 
-
     /**
-     * Default constructor. Constructs a model and a collaboration in
-     * the root of the current project.
+     * Default constructor. 
+     * <p>
+     * Constructs a model and a collaboration in the root of the current project.
      */
     public SequenceDiagramGraphModel() {
         super();
-        // TODO: Auto-generated constructor stub
     }
 
     /**
@@ -100,8 +101,10 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
      * @return The available ports for a given element
      * @see org.tigris.gef.graph.GraphModel#getPorts(java.lang.Object)
      */
-    public List getPorts(Object element) {
-        List ports = new LinkedList();
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<NetPort> getPorts(Object element) {
+        Collection<NetPort> ports = new LinkedList<>();
         // if is a classifier role, it must return all the related messages.
         if (Model.getFacade().isAClassifierRole(element)) {
             ports.addAll(Model.getFacade().getReceivedMessages(element));
@@ -110,10 +113,29 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
         // if is a message, it must return the sender
         // and the receiver of the message.
         else if (Model.getFacade().isAMessage(element)) {
-            ports.add(Model.getFacade().getSender(element));
-            ports.add(Model.getFacade().getReceiver(element));
+            ports.add((NetPort) Model.getFacade().getSender(element));
+            ports.add((NetPort) Model.getFacade().getReceiver(element));
         }
-        return ports;
+
+        return (List<NetPort>) ports;
+    }
+
+    @Override
+    public void changeConnectedNode(NetNode newNode, NetNode oldNode, GraphEdge edge, boolean isSource) {
+        // TODO Auto-generated method stub
+
+    }
+
+    @Override
+    public List<NetPort> getNodePorts(NetNode node) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public List<NetPort> getEdgePorts(GraphEdge nodeOrEdge) {
+        // TODO Auto-generated method stub
+        return null;
     }
 
     /**
@@ -121,15 +143,18 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
      * @return The outcoming edges.
      * @see org.tigris.gef.graph.GraphModel#getInEdges(java.lang.Object)
      */
-    public List getInEdges(Object element) {
-        List ports = new LinkedList();
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<GraphEdge> getInEdges(NetPort element) {
+        Collection<GraphEdge> edges = new LinkedList<>();
         // If is a classifier role, it must return the sent messages.
         // In other cases, returns an empty list.
         // TODO: Must be the incoming messages or the sent ones?
         if (Model.getFacade().isAClassifierRole(element)) {
-            ports.addAll(Model.getFacade().getSentMessages(element));
+            edges.addAll(Model.getFacade().getSentMessages(element));
         }
-        return ports;
+
+        return (List<GraphEdge>) edges;
     }
 
     /**
@@ -137,15 +162,18 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
      * @return The incoming edges.
      * @see org.tigris.gef.graph.GraphModel#getOutEdges(java.lang.Object)
      */
-    public List getOutEdges(Object element) {
-        List ports = new LinkedList();
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<GraphEdge> getOutEdges(NetPort element) {
+        Collection<GraphEdge> edges = new LinkedList<>();
         // If is a classifier role, it must return the received messages.
         // In other cases, returns an empty list.
         // TODO: Must be the outgoing messages or the received ones?
         if (Model.getFacade().isAClassifierRole(element)) {
-            ports.addAll(Model.getFacade().getReceivedMessages(element));
+            edges.addAll(Model.getFacade().getReceivedMessages(element));
         }
-        return ports;
+
+        return (List<GraphEdge>) edges;
     }
 
     /**
@@ -153,15 +181,17 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
      * @return
      * @see org.tigris.gef.graph.BaseGraphModel#getOwner(java.lang.Object)
      */
-    public Object getOwner(Object port) {
-        return port;
+    @Override
+    public NetNode getOwner(NetPort port) {
+        return port.getParentNode(); // 0.14 need to test this because it used to return the port object itself
     }
 
     /**
-     * Gets the collaboration that is shown on the sequence diagram.<p>
+     * Gets the collaboration that is shown on the sequence diagram.
      *
      * @return the collaboration of the diagram.
      */
+    @SuppressWarnings("deprecation")
     public Object getCollaboration() {
         if (collaboration == null) {
             LOG.log(Level.FINE, "The collaboration is null so creating a new collaboration");
@@ -176,12 +206,14 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
 
     /**
      * Sets the collaboration that is shown at the sequence diagram.
+     * 
      * @param c the collaboration
      */
     public void setCollaboration(Object c) {
         LOG.log(Level.FINE, "Setting the collaboration of sequence diagram to {0}", c);
         collaboration = c;
-        Collection interactions = Model.getFacade().getInteractions(c);
+
+        Collection<?> interactions = Model.getFacade().getInteractions(c);
         if (!interactions.isEmpty()) {
             interaction = interactions.iterator().next();
         }
@@ -189,13 +221,12 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
 
     /**
      * Gets the interaction that is shown on the sequence diagram.
+     * 
      * @return the interaction of the diagram.
      */
     private Object getInteraction() {
         if (interaction == null) {
-            interaction =
-                Model.getCollaborationsFactory().buildInteraction(
-                    collaboration);
+            interaction = Model.getCollaborationsFactory().buildInteraction(collaboration);
             LOG.log(Level.FINE, "Interaction built.");
             Model.getPump().addModelEventListener(this, interaction);
         }
@@ -203,9 +234,10 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
     }
 
     /**
-     * In UML1.4 the sequence diagram is owned by a collaboration.
+     * In UML1.4 the sequence diagram is owned by a collaboration.<br>
      * In UML2 it is owned by an Interaction (which might itself be owned by a
      * collaboration or some other namespace)
+     * 
      * @return the owner of the sequence diagram
      */
     public Object getOwner() {
@@ -220,7 +252,7 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
      * @see org.tigris.gef.graph.MutableGraphModel#canAddNode(java.lang.Object)
      */
     @Override
-    public boolean canAddNode(Object node) {
+    public boolean canAddNode(NetNode node) {
         if (node == null) {
             return false;
         }
@@ -240,7 +272,7 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
      * @see org.tigris.gef.graph.MutableGraphModel#canAddEdge(java.lang.Object)
      */
     @Override
-    public boolean canAddEdge(Object edge) {
+    public boolean canAddEdge(GraphEdge edge)  {
         if (edge == null) {
             return false;
         }
@@ -268,13 +300,13 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
             return false;
         }
 
-        if (!containsNode(end0) && !containsEdge(end0)) {
+        if (!containsNode((NetNode) end0) && !containsEdge((GraphEdge) end0)) {
             LOG.log(Level.SEVERE, "Edge rejected. Its source end is attached to "
                     + end0
                     + " but this is not in the graph model");
             return false;
         }
-        if (!containsNode(end1) && !containsEdge(end1)) {
+        if (!containsNode((NetNode) end1) && !containsEdge((GraphEdge) end1)) {
             LOG.log(Level.SEVERE, "Edge rejected. Its destination end is attached to "
                     + end1
                     + " but this is not in the graph model");
@@ -288,13 +320,23 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
      * @see org.tigris.gef.graph.MutableGraphModel#addNode(java.lang.Object)
      */
     @Override
-    public void addNode(Object node) {
+    public void addNode(NetNode node) {
         if (canAddNode(node)) {
             getNodes().add(node);
             fireNodeAdded(node);
         }
     }
 
+    /*
+     * @see org.tigris.gef.graph.MutableGraphModel#addEdge(java.lang.Object)
+     */
+    @Override
+    public void addEdge(GraphEdge edge) {
+        if (canAddEdge(edge)) {
+            getEdges().add(edge);
+            fireEdgeAdded(edge);
+        }
+    }
 
     public void vetoableChange(PropertyChangeEvent pce)
         throws PropertyVetoException {
@@ -316,37 +358,45 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
     }
 
     /**
-     * Creates a link based on the given from and toPort. The fromPort
-     * should always point to a MessageCoordinates instance. The toPort
-     * can point to a MessageCoordinates instance or to a Object
-     * instance. On a sequence diagram you can only draw Messages. So
-     * other edgeClasses then links are not supported.
+     * Creates a link based on the given from and toPort. 
+     * <p>
+     * The fromPort should always point to a MessageCoordinates instance. 
+     * The toPort can point to a MessageCoordinates instance or to a Object instance. 
+     * <p>
+     * On a sequence diagram you can only draw Messages,
+     * so other edgeClasses then links are not supported.
+     * 
      * {@inheritDoc}
      * @see org.tigris.gef.graph.MutableGraphModel#connect(
      *          Object, Object, Class)
      */
     @Override
-    public Object connect(Object fromPort, Object toPort, Object edgeType) {
-        if (!canConnect(fromPort, toPort, edgeType)) {
+    public GraphEdge connect(NetPort fromPort, NetPort toPort, Object edgeType) {
+        if (!canConnect(fromPort, toPort, (NetEdge) edgeType)) {
             return null;
         }
         if (edgeType == CommentEdge.class) {
             return super.connect(fromPort, toPort, edgeType);
         }
+
         Editor curEditor = Globals.curEditor();
         ModeManager modeManager = curEditor.getModeManager();
         Mode mode = modeManager.top();
+        @SuppressWarnings("rawtypes")
         Hashtable args = mode.getArgs();
         Object actionType = args.get("action");
-        return connectMessage(fromPort, toPort, actionType);
+
+        return (GraphEdge) connectMessage(fromPort, toPort, actionType);
     }
 
     /**
-     * Creates a link based on the given from and toPort. The fromPort
-     * should always point to a MessageCoordinates instance. The toPort
-     * can point to a MessageCoordinates instance or to a Object
-     * instance. On a sequence diagram you can only draw Messages. So
-     * other edgeClasses then links are not supported.
+     * Creates a link based on the given from and toPort. 
+     * <p>
+     * The fromPort should always point to a MessageCoordinates instance. 
+     * The toPort can point to a MessageCoordinates instance or to a Object instance. 
+     * <p>
+     * On a sequence diagram you can only draw Messages,
+     * so other edgeClasses then links are not supported.
      *
      * @see org.tigris.gef.graph.MutableGraphModel#connect(
      *          Object, Object, Class)
@@ -360,6 +410,14 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
         }
     }
 
+    /**
+     * Create a message per UML 1.4
+     * 
+     * @param fromPort
+     * @param toPort
+     * @param messageSort
+     * @return
+     */
     private Object createMessage1(Object fromPort, Object toPort, Object messageSort) {
         Object edge = null;
         Object action = null;
@@ -413,7 +471,7 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
             Model.getCommonBehaviorHelper()
                 .setReceiver(message, toPort);
 
-            addEdge(message);
+            addEdge((GraphEdge) message);
             edge = message;
         }
         if (edge == null) {
@@ -423,6 +481,14 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
 
     }
 
+    /**
+     * Create a message per UML 2.0
+     * 
+     * @param fromPort
+     * @param toPort
+     * @param messageSort
+     * @return
+     */
     private Object createMessage2(Object fromPort, Object toPort, Object messageSort) {
         if (fromPort != null && toPort != null) {
 
@@ -432,7 +498,7 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
                     toPort);
             Model.getCollaborationsHelper().setMessageSort(message, messageSort);
 
-            addEdge(message);
+            addEdge((GraphEdge) message);
             return message;
         }
         LOG.log(Level.FINE, "Incorrect edge");
@@ -440,16 +506,4 @@ class SequenceDiagramGraphModel extends UMLMutableGraphSupport implements
 
     }
 
-
-
-    /*
-     * @see org.tigris.gef.graph.MutableGraphModel#addEdge(java.lang.Object)
-     */
-    @Override
-    public void addEdge(Object edge) {
-        if (canAddEdge(edge)) {
-            getEdges().add(edge);
-            fireEdgeAdded(edge);
-        }
-    }
 }

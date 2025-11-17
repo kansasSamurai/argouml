@@ -40,6 +40,7 @@ package org.argouml.uml.diagram.collaboration.ui;
 
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 
 import org.argouml.notation.NotationProviderFactory2;
 import org.argouml.uml.diagram.DiagramEdgeSettings;
@@ -60,6 +61,8 @@ public class FigAssociationRole extends FigAssociation {
     
     private FigMessageGroup messages;
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Construct an AssociationRole fig with the given properties and diagram
      * settings.
@@ -67,14 +70,12 @@ public class FigAssociationRole extends FigAssociation {
      * @param diagramEdgeSettings the properties of the edge
      * @param settings render settings
      */
-    public FigAssociationRole(
-            final DiagramEdgeSettings diagramEdgeSettings, 
-            final DiagramSettings settings) {
+    public FigAssociationRole(final DiagramEdgeSettings diagramEdgeSettings, final DiagramSettings settings) {
         super(diagramEdgeSettings, settings);
         messages = new FigMessageGroup(getOwner(), settings);
         addPathItem(messages, new PathItemPlacement(this, messages, 50, 10));
     }
-    
+
     /*
      * @see org.argouml.uml.diagram.ui.FigEdgeModelElement#getNotationProviderType()
      */
@@ -86,9 +87,9 @@ public class FigAssociationRole extends FigAssociation {
      * @param message the message to be added
      */
     public void addMessage(FigMessage message) {
-    	messages.addFig(message);
-    	updatePathItemLocations();
-    	messages.damage();
+        messages.addFig(message);
+        updatePathItemLocations();
+        messages.damage();
     }
 
     @Override
@@ -104,6 +105,8 @@ public class FigAssociationRole extends FigAssociation {
  */
 class FigMessageGroup extends ArgoFigGroup {
     
+    private static final long serialVersionUID = 1L;
+
     /**
      * The constructor.
      * 
@@ -115,9 +118,9 @@ class FigMessageGroup extends ArgoFigGroup {
     }
 
     private void updateFigPositions() {
-    	Collection figs = getFigs(); // the figs that make up this group
-        Iterator it = figs.iterator();
-    	if (!figs.isEmpty()) {
+        Collection<?> figs = getFigs(); // the figs that make up this group
+        Iterator<?> it = figs.iterator();
+        if (!figs.isEmpty()) {
             FigMessage previousFig = null;
             for (int i = 0; it.hasNext(); i++) {
                 FigMessage figMessage = (FigMessage) it.next();
@@ -138,35 +141,34 @@ class FigMessageGroup extends ArgoFigGroup {
      * @see org.tigris.gef.presentation.Fig#calcBounds()
      */
     public void calcBounds() {
-	super.calcBounds();
-	Collection figs = getFigs();
-	if (!figs.isEmpty()) {
-	    Fig last = null;
-	    Fig first = null;
-	    // _x = first.getX();
-	    // _y = first.getY();
-	    _w = 0;
-            Iterator it = figs.iterator();
-            int size = figs.size();
-	    for (int i = 0; i < size; i++) {
-                Fig fig = (Fig) it.next();
+        super.calcBounds();
+        List<Fig> figs = getFigs();
+        if (!figs.isEmpty()) {
+            Fig last = null;
+            Fig first = null;
 
-                if (i == 0) {
-                    first = fig;
-                }
-                if (i == size - 1) {
-                    last = fig;
-                }
+            setWidth(0);
+        Iterator<Fig> it = figs.iterator();
+        int size = figs.size();
+        for (int i = 0; i < size; i++) {
+            Fig fig = (Fig) it.next();
 
-		if (fig.getWidth() > _w) {
-		    _w = fig.getWidth();
-		}
-	    }
-            _h = last.getY() + last.getHeight() - first.getY();
-	} else {
-	    _w = 0;
-	    _h = 0;
-	}
+            if (i == 0) {
+                first = fig;
+            }
+            if (i == size - 1) {
+                last = fig;
+            }
+
+            if (fig.getWidth() > getWidth()) {
+                setWidth(fig.getWidth());
+            }
+        }
+        setHeight(last.getY() + last.getHeight() - first.getY());
+        } else {
+            setWidth(0);
+            setHeight(0);
+        }
     }
 
     /*

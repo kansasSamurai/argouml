@@ -78,6 +78,8 @@ public abstract class AbstractFigComponent extends FigNodeModelElement {
     private FigRect upperRect;
     private FigRect lowerRect;
 
+    private static final long serialVersionUID = 1L;
+
     private void initFigs() {
         cover = new FigRect(BX, 10, DEFAULT_WIDTH, DEFAULT_HEIGHT, LINE_COLOR,
                 FILL_COLOR);
@@ -113,10 +115,11 @@ public abstract class AbstractFigComponent extends FigNodeModelElement {
         initFigs();
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public Object clone() {
         AbstractFigComponent figClone = (AbstractFigComponent) super.clone();
-        Iterator it = figClone.getFigs().iterator();
+        Iterator<?> it = figClone.getFigs().iterator();
         figClone.setBigPort((FigRect) it.next());
         figClone.cover = (FigRect) it.next();
         it.next();
@@ -142,8 +145,8 @@ public abstract class AbstractFigComponent extends FigNodeModelElement {
     protected void updateListeners(Object oldOwner, Object newOwner) {
         super.updateListeners(oldOwner, newOwner);
         if (newOwner != null) {
-            Collection c = Model.getFacade().getStereotypes(newOwner);
-            Iterator i = c.iterator();
+            Collection<?> c = Model.getFacade().getStereotypes(newOwner);
+            Iterator<?> i = c.iterator();
             while (i.hasNext()) {
                 Object st = i.next();
                 addElementListener(st, "name");
@@ -175,8 +178,7 @@ public abstract class AbstractFigComponent extends FigNodeModelElement {
     }
 
     @Override
-    protected void setStandardBounds(int x, int y, int w,
-            int h) {
+    protected void setStandardBounds(int x, int y, int w, int h) {
         if (getNameFig() == null) {
             return;
         }
@@ -202,10 +204,8 @@ public abstract class AbstractFigComponent extends FigNodeModelElement {
                 y + stereoDim.height - OVERLAP + 1,
                 w - FINGER_WIDTH - 2,
                 nameDim.height);
-        _x = x;
-        _y = y;
-        _w = w;
-        _h = h;
+
+        setBoundsNoEvent(x, y, w, h);
         firePropChange("bounds", oldBounds, getBounds());
         updateEdges();
     }

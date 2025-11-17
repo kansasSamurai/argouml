@@ -52,21 +52,25 @@ import org.argouml.uml.CommentEdge;
 import org.argouml.uml.diagram.UMLMutableGraphSupport;
 import org.argouml.uml.diagram.ui.ModeCreateAssociationClass;
 import org.tigris.gef.base.Globals;
+import org.tigris.gef.graph.GraphEdge;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 
 /**
  * This class defines a bridge between the UML meta-model
- * representation of the design and the GraphModel interface used by
- * GEF.  This class handles only UML Class digrams.
+ * representation of the design and the GraphModel interface used by GEF.
+ * <p>
+ * This class handles only UML Class digrams.
  *
  * @author jrobbins
  */
+@SuppressWarnings({ "unchecked", "rawtypes" })
 public class ClassDiagramGraphModel extends UMLMutableGraphSupport
     implements VetoableChangeListener {
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(ClassDiagramGraphModel.class.getName());
+
+    private static final Logger LOG = Logger.getLogger(ClassDiagramGraphModel.class.getName());
+
+    static final long serialVersionUID = -2638688086415040146L;
 
     ////////////////////////////////////////////////////////////////
     // GraphModel implementation
@@ -74,31 +78,45 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
     /*
      * @see org.tigris.gef.graph.GraphModel#getPorts(java.lang.Object)
      */
-    public List<Object> getPorts(Object nodeOrEdge) {
-	List<Object> res = new ArrayList<Object>();
-	if (Model.getFacade().isAClassifier(nodeOrEdge)) {
-	    res.add(nodeOrEdge);
-	}
-	if (Model.getFacade().isAInstance(nodeOrEdge)) {
-	    res.add(nodeOrEdge);
-	}
-	if (Model.getFacade().isAModel(nodeOrEdge)) {
-	    res.add(nodeOrEdge);
-	}
+    @Override
+    public List<NetPort> getPorts(Object nodeOrEdge) {
+        List<NetPort> res = new ArrayList<>();
+        if (Model.getFacade().isAClassifier(nodeOrEdge)) {
+            res.add((NetPort) nodeOrEdge);
+        }
+        if (Model.getFacade().isAInstance(nodeOrEdge)) {
+            res.add((NetPort) nodeOrEdge);
+        }
+        if (Model.getFacade().isAModel(nodeOrEdge)) {
+            res.add((NetPort) nodeOrEdge);
+        }
         if (Model.getFacade().isAStereotype(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
         if (Model.getFacade().isASignal(nodeOrEdge)) {
-            res.add(nodeOrEdge);
+            res.add((NetPort) nodeOrEdge);
         }
-	return res;
+        return res;
+    }
+
+    @Override
+    public List<NetPort> getNodePorts(NetNode node) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public List<NetPort> getEdgePorts(GraphEdge nodeOrEdge) {
+        // TODO Auto-generated method stub
+        return null;
     }
 
     /*
      * @see org.tigris.gef.graph.BaseGraphModel#getOwner(java.lang.Object)
      */
-    public Object getOwner(Object port) {
-        return port;
+    @Override
+    public NetNode getOwner(NetPort port) {
+        return port.getParentNode(); // 0.14 need to test this because it used to return the port object itself
     }
 
     /**
@@ -108,28 +126,27 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
      *            model element to query
      * @return list of incoming connections
      */
-    public List getInEdges(Object port) {
+    @Override
+    public List getInEdges(NetPort port) {
 
-	List<Object> edges = new ArrayList<Object>();
+        List<Object> edges = new ArrayList<Object>();
 
-	// top of the hierarchy is ME:
-	if (Model.getFacade().isAModelElement(port)) {
-	    Iterator it =
-	        Model.getFacade().getSupplierDependencies(port).iterator();
-	    while (it.hasNext()) {
-		edges.add(it.next());
-	    }
-	}
-	// then Generalizable Element
-	if (Model.getFacade().isAGeneralizableElement(port)) {
-	    Iterator it = Model.getFacade().getSpecializations(port).iterator();
-	    while (it.hasNext()) {
-		edges.add(it.next());
-	    }
-	}
-	// then Classifier & Package
-        if (Model.getFacade().isAClassifier(port)
-                || Model.getFacade().isAPackage(port)) {
+        // top of the hierarchy is ME:
+        if (Model.getFacade().isAModelElement(port)) {
+            Iterator it = Model.getFacade().getSupplierDependencies(port).iterator();
+            while (it.hasNext()) {
+                edges.add(it.next());
+            }
+        }
+        // then Generalizable Element
+        if (Model.getFacade().isAGeneralizableElement(port)) {
+            Iterator it = Model.getFacade().getSpecializations(port).iterator();
+            while (it.hasNext()) {
+                edges.add(it.next());
+            }
+        }
+        // then Classifier & Package
+        if (Model.getFacade().isAClassifier(port) || Model.getFacade().isAPackage(port)) {
             Iterator it = Model.getFacade().getAssociationEnds(port).iterator();
             while (it.hasNext()) {
                 Object nextAssocEnd = it.next();
@@ -147,53 +164,50 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
             }
         }
 
-	return edges;
+        return edges;
     }
 
     /*
      * @see org.tigris.gef.graph.GraphModel#getOutEdges(java.lang.Object)
      */
-    public List getOutEdges(Object port) {
+    @Override
+    public List getOutEdges(NetPort port) {
 
-	List<Object> edges = new ArrayList<Object>();
+        List<Object> edges = new ArrayList<Object>();
 
-	// top of the hierarchy is ME:
-	if (Model.getFacade().isAModelElement(port)) {
-	    Iterator it =
-	        Model.getFacade().getClientDependencies(port).iterator();
-	    while (it.hasNext()) {
-		edges.add(it.next());
-	    }
-	}
-	// then Generalizable Element
-	if (Model.getFacade().isAGeneralizableElement(port)) {
-	    Iterator it = Model.getFacade().getGeneralizations(port).iterator();
-	    while (it.hasNext()) {
-		edges.add(it.next());
-	    }
-	}
-	// then Classifier
-	if (Model.getFacade().isAClassifier(port)) {
-	    Iterator it = Model.getFacade().getAssociationEnds(port).iterator();
-	    while (it.hasNext()) {
-	        Object thisEnd = it.next();
-	        Object assoc = Model.getFacade().getAssociation(thisEnd);
-	        if (assoc != null) {
-	            Iterator it2 =
-	                Model.getFacade().getAssociationEnds(assoc).iterator();
-	            while (it2.hasNext()) {
+        // top of the hierarchy is ME:
+        if (Model.getFacade().isAModelElement(port)) {
+            Iterator it = Model.getFacade().getClientDependencies(port).iterator();
+            while (it.hasNext()) {
+                edges.add(it.next());
+            }
+        }
+        // then Generalizable Element
+        if (Model.getFacade().isAGeneralizableElement(port)) {
+            Iterator it = Model.getFacade().getGeneralizations(port).iterator();
+            while (it.hasNext()) {
+                edges.add(it.next());
+            }
+        }
+        // then Classifier
+        if (Model.getFacade().isAClassifier(port)) {
+            Iterator it = Model.getFacade().getAssociationEnds(port).iterator();
+            while (it.hasNext()) {
+                Object thisEnd = it.next();
+                Object assoc = Model.getFacade().getAssociation(thisEnd);
+                if (assoc != null) {
+                    Iterator it2 = Model.getFacade().getAssociationEnds(assoc).iterator();
+                    while (it2.hasNext()) {
                         Object nextAssocEnd = it2.next();
-                        if (!thisEnd.equals(nextAssocEnd)
-                                && Model.getFacade().isNavigable(
-                                        nextAssocEnd)) {
+                        if (!thisEnd.equals(nextAssocEnd) && Model.getFacade().isNavigable(nextAssocEnd)) {
                             edges.add(nextAssocEnd);
                         }
                     }
-	        }
-	    }
-	}
+                }
+            }
+        }
 
-	return edges;
+        return edges;
     }
 
     ////////////////////////////////////////////////////////////////
@@ -203,7 +217,7 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
      * @see org.tigris.gef.graph.MutableGraphModel#canAddNode(java.lang.Object)
      */
     @Override
-    public boolean canAddNode(Object node) {
+    public boolean canAddNode(NetNode node) {
         if (Model.getFacade().isAAssociation(node)
                 && !Model.getFacade().isANaryAssociation(node)) {
             // A binary association is not a node so reject.
@@ -216,12 +230,12 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
             return true;
         }
 
-    	if (containsNode(node)) {
+        if (containsNode(node)) {
             LOG.log(Level.SEVERE, "Addition of node of type "
                     + node.getClass().getName()
                     + " rejected because its already in the graph model");
-    	    return false;
-    	}
+            return false;
+        }
         if (Model.getFacade().isAAssociation(node)) {
             // N.B. A node which is an Association is either a n-ary association
             // or the Class part of an AssociationClass
@@ -230,7 +244,7 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
             while (iter.hasNext()) {
                 Object classifier =
                     Model.getFacade().getClassifier(iter.next());
-                if (!containsNode(classifier)) {
+                if (!containsNode((NetNode) classifier)) {
                     LOG.log(Level.SEVERE, "Addition of node of type "
                             + node.getClass().getName()
                             + " rejected because it is connected to a "
@@ -260,7 +274,7 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
      * @see org.tigris.gef.graph.MutableGraphModel#canAddEdge(java.lang.Object)
      */
     @Override
-    public boolean canAddEdge(Object edge) {
+    public boolean canAddEdge(GraphEdge edge)  {
         if (edge == null) {
             return false;
         }
@@ -294,8 +308,8 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
                 return false;
             }
 
-            if (!containsEdge(sourceModelElement)
-                    && !containsNode(sourceModelElement)) {
+            if (!containsEdge((GraphEdge) sourceModelElement)
+                    && !containsNode((NetNode) sourceModelElement)) {
                 LOG.log(Level.SEVERE,
                         "Association end rejected. The source model element ("
                         + sourceModelElement.getClass().getName()
@@ -303,7 +317,7 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
                 return false;
             }
 
-            if (!containsNode(destModelElement)) {
+            if (!containsNode((NetNode) destModelElement)) {
                 LOG.log(Level.SEVERE, "Association end rejected. "
                         + "The destination model element must be "
                         + "on the diagram.");
@@ -359,16 +373,16 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
             return false;
         }
 
-        if (!containsNode(sourceModelElement)
-                && !containsEdge(sourceModelElement)) {
+        if (!containsNode((NetNode) sourceModelElement)
+                && !containsEdge((GraphEdge) sourceModelElement)) {
             LOG.log(Level.SEVERE,
                     "Edge rejected. Its source end is attached to "
                     + sourceModelElement
                     + " but this is not in the graph model");
             return false;
         }
-        if (!containsNode(destModelElement)
-                && !containsEdge(destModelElement)) {
+        if (!containsNode((NetNode) destModelElement)
+                && !containsEdge((GraphEdge) destModelElement)) {
             LOG.log(Level.SEVERE,
                     "Edge rejected. Its destination end is attached to "
                     + destModelElement
@@ -384,21 +398,20 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
      * @see org.tigris.gef.graph.MutableGraphModel#addNode(java.lang.Object)
      */
     @Override
-    public void addNode(Object node) {
-	if (!canAddNode(node)) {
-	    return;
-	}
-	getNodes().add(node);
+    public void addNode(NetNode node) {
+        if (!canAddNode(node)) {
+            return;
+        }
+        getNodes().add(node);
 
         // TODO: This is probably an undesirable side effect unless the user
         // confirms it.  Placing an element on a second diagram is going to
         // potentially change its namespace. - tfm 20061208
-	if (Model.getFacade().isAModelElement(node)
-	        && Model.getFacade().getNamespace(node) == null) {
+        if (Model.getFacade().isAModelElement(node) && Model.getFacade().getNamespace(node) == null) {
             Model.getCoreHelper().addOwnedElement(getHomeModel(), node);
-	}
+        }
 
-	fireNodeAdded(node);
+        fireNodeAdded(node);
     }
 
     /**
@@ -409,7 +422,7 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
      * @param edge the edge to be added
      */
     @Override
-    public void addEdge(Object edge) {
+    public void addEdge(GraphEdge edge) {
         if (edge == null) {
             throw new IllegalArgumentException("Cannot add a null edge");
         }
@@ -451,7 +464,7 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
      *            the model element to query for connections
      */
     @Override
-    public void addNodeRelatedEdges(Object node) {
+    public void addNodeRelatedEdges(NetNode node) {
         super.addNodeRelatedEdges(node);
 
         if (Model.getFacade().isAClassifier(node)) {
@@ -462,10 +475,10 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
                 Object association =
                         Model.getFacade().getAssociation(associationEnd);
                 if (Model.getFacade().isANaryAssociation(association)
-                        && canAddEdge(associationEnd)) {
-                    addEdge(associationEnd);
-                } else if (canAddEdge(association)) {
-                    addEdge(association);
+                        && canAddEdge((GraphEdge) associationEnd)) {
+                    addEdge((GraphEdge) associationEnd);
+                } else if (canAddEdge((GraphEdge) association)) {
+                    addEdge((GraphEdge) association);
                     if (Model.getFacade().isAAssociationClass(association)) {
                         ModeCreateAssociationClass.buildInActiveLayer(Globals
                                 .curEditor(), association);
@@ -478,21 +491,21 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
                 Model.getFacade().getGeneralizations(node);
             Iterator iter = generalizations.iterator();
             while (iter.hasNext()) {
-        	Object generalization = iter.next();
-        	if (canAddEdge(generalization)) {
-        	    addEdge(generalization);
-        	    // return;
-        	}
+                Object generalization = iter.next();
+                if (canAddEdge((GraphEdge) generalization)) {
+                    addEdge((GraphEdge) generalization);
+                    // return;
+                }
             }
             Collection specializations =
                 Model.getFacade().getSpecializations(node);
             iter = specializations.iterator();
             while (iter.hasNext()) {
-        	Object specialization = iter.next();
-        	if (canAddEdge(specialization)) {
-        	    addEdge(specialization);
-        	    // return;
-        	}
+                Object specialization = iter.next();
+                if (canAddEdge((GraphEdge) specialization)) {
+                    addEdge((GraphEdge) specialization);
+                    // return;
+                }
             }
         }
         if (Model.getFacade().isAAssociation(node)) {
@@ -500,8 +513,8 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
             Iterator iter = ends.iterator();
             while (iter.hasNext()) {
                 Object associationEnd = iter.next();
-                if (canAddEdge(associationEnd)) {
-                    addEdge(associationEnd);
+                if (canAddEdge((GraphEdge) associationEnd)) {
+                    addEdge((GraphEdge) associationEnd);
                 }
             }
         }
@@ -519,40 +532,32 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
 	if ("ownedElement".equals(pce.getPropertyName())) {
 	    List oldOwned = (List) pce.getOldValue();
 	    Object elementImport = pce.getNewValue();
-            Object modelElement =
-                    Model.getFacade().getModelElement(elementImport);
+        Object modelElement = Model.getFacade().getModelElement(elementImport);
 	    //MModelElement modelElement = elementImport.getModelElement();
 	    if (oldOwned.contains(elementImport)) {
 
                 LOG.log(Level.FINE, "model removed {0}", modelElement);
 
-		if (Model.getFacade().isAClassifier(modelElement)) {
-		    removeNode(modelElement);
-		}
-		if (Model.getFacade().isAPackage(modelElement)) {
-		    removeNode(modelElement);
-		}
-		if (Model.getFacade().isAAssociation(modelElement)) {
-		    removeEdge(modelElement);
-		}
-		if (Model.getFacade().isADependency(modelElement)) {
-		    removeEdge(modelElement);
-		}
-		if (Model.getFacade().isAGeneralization(modelElement)) {
-		    removeEdge(modelElement);
-		}
-	    } else {
+                if (Model.getFacade().isAClassifier(modelElement)) {
+                    removeNode((NetNode) modelElement);
+                }
+                if (Model.getFacade().isAPackage(modelElement)) {
+                    removeNode((NetNode) modelElement);
+                }
+                if (Model.getFacade().isAAssociation(modelElement)) {
+                    removeNode((NetNode) modelElement);
+                }
+                if (Model.getFacade().isADependency(modelElement)) {
+                    removeNode((NetNode) modelElement);
+                }
+                if (Model.getFacade().isAGeneralization(modelElement)) {
+                    removeNode((NetNode) modelElement);
+                }
+            } else {
                 LOG.log(Level.FINE, "model added {0}", modelElement);
-	    }
-	}
+            }
+        }
     }
-
-
-    /**
-     * The UID.
-     */
-    static final long serialVersionUID = -2638688086415040146L;
-
 
     /**
      * When rerouting an edge, this is the first method to
@@ -601,16 +606,15 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
      * @param isSource tells us which end is being rerouted.
      */
     @Override
-    public void changeConnectedNode(Object newNode, Object oldNode,
-				    Object edge, boolean isSource) {
-	if (Model.getFacade().isAAssociation(edge)) {
-	    rerouteAssociation(newNode,  oldNode,  edge,  isSource);
+    public void changeConnectedNode(NetNode newNode, NetNode oldNode, GraphEdge edge, boolean isSource) {
+        if (Model.getFacade().isAAssociation(edge)) {
+            rerouteAssociation(newNode, oldNode, edge, isSource);
         } else if (Model.getFacade().isAGeneralization(edge)) {
-	    rerouteGeneralization(newNode,  oldNode,  edge,  isSource);
+            rerouteGeneralization(newNode, oldNode, edge, isSource);
         } else if (Model.getFacade().isADependency(edge)) {
-	    rerouteDependency(newNode,  oldNode,  edge,  isSource);
+            rerouteDependency(newNode, oldNode, edge, isSource);
         } else if (Model.getFacade().isALink(edge)) {
-	    rerouteLink(newNode,  oldNode,  edge,  isSource);
+            rerouteLink(newNode, oldNode, edge, isSource);
         }
     }
 
@@ -638,16 +642,16 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
             otherNode = Model.getCoreHelper().getSource(edge);
         }
 
-	if (Model.getFacade().isAInterface(newNode)
-	        && Model.getFacade().isAInterface(otherNode)) {
-	    return;
+        if (Model.getFacade().isAInterface(newNode) && Model.getFacade().isAInterface(otherNode)) {
+            return;
         }
 
         // cast the params
-	Object edgeAssoc = edge;
+        Object edgeAssoc = edge;
 
-	Object theEnd = null;
-	Object theOtherEnd = null;
+        Object theEnd = null;
+        @SuppressWarnings("unused")
+        Object theOtherEnd = null;
         Collection connections = Model.getFacade().getConnections(edgeAssoc);
         Iterator iter = connections.iterator();
         if (isSource) {
@@ -660,7 +664,7 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
             theEnd = iter.next();
         }
 
-        //set the new end type!
+        // set the new end type!
         Model.getCoreHelper().setType(theEnd, newNode);
     }
 
@@ -669,8 +673,7 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
      *
      * empty at the moment
      */
-    private void rerouteGeneralization(Object newNode, Object oldNode,
-				       Object edge, boolean isSource) {
+    private void rerouteGeneralization(Object newNode, Object oldNode, Object edge, boolean isSource) {
         // empty at the moment
     }
 
@@ -679,8 +682,7 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
      *
      * empty at the moment
      */
-    private void rerouteDependency(Object newNode, Object oldNode,
-				   Object edge, boolean isSource) {
+    private void rerouteDependency(Object newNode, Object oldNode, Object edge, boolean isSource) {
         // empty at the moment
     }
 
@@ -689,9 +691,9 @@ public class ClassDiagramGraphModel extends UMLMutableGraphSupport
      *
      * Empty at the moment
      */
-    private void rerouteLink(Object newNode, Object oldNode,
-			     Object edge, boolean isSource) {
+    private void rerouteLink(Object newNode, Object oldNode, Object edge, boolean isSource) {
         // empty at the moment
 
     }
+
 }

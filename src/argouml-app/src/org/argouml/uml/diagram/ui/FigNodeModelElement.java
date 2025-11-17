@@ -143,17 +143,15 @@ import org.tigris.gef.presentation.FigText;
  *
  * @author abonner
  */
-public abstract class FigNodeModelElement
-    extends FigNode
-    implements
+public abstract class FigNodeModelElement extends FigNode implements
         VetoableChangeListener,
         DelayedVChangeListener,
         MouseListener,
         KeyListener,
         PropertyChangeListener,
         PathContainer,
-        ArgoDiagramAppearanceEventListener,
-        ArgoNotationEventListener,
+        ArgoDiagramAppearanceEventListener, // deprecated
+        ArgoNotationEventListener, // deprecated
         NotationRenderer,
         Highlightable,
         IItemUID,
@@ -163,9 +161,9 @@ public abstract class FigNodeModelElement
         DiagramElement,
         Owned {
 
+    private static final long serialVersionUID = 1L;
 
-    private static final Logger LOG =
-        Logger.getLogger(FigNodeModelElement.class.getName());
+    private static final Logger LOG = Logger.getLogger(FigNodeModelElement.class.getName());
 
     // TODO: There are lots and LOTS of magic numbers used in calculating
     // positions and sizes.  Any time you see Figs being placed at 10,10 use
@@ -175,6 +173,7 @@ public abstract class FigNodeModelElement
 
     /**
      * Default width for a node fig.
+     * <p>
      * Used to be 60 (up to V0.20), later (from V0.22) it was 90.
      * Now 64 to align to grid better.
      */
@@ -182,8 +181,9 @@ public abstract class FigNodeModelElement
 
     /**
      * The default minimum height of the name fig, computed to allow room for
-     * the Critics "clarifiers" (red squiggly line) with the default font. This
-     * should really go away and be managed internally to the name figs and
+     * the Critics "clarifiers" (red squiggly line) with the default font. 
+     * <p>
+     * This should really go away and be managed internally to the name figs and
      * fetched through getMinimumSize(). The final height can change based on
      * the font selected.
      */
@@ -199,13 +199,13 @@ public abstract class FigNodeModelElement
     private NotationProvider notationProviderName;
 
     /**
-     * True if an instance is allowed to be
-     * invisible. This is currently only set true by FigEdgePort.
+     * True if an instance is allowed to be invisible.
+     * <p> 
+     * This is currently only set true by FigEdgePort.
      * TODO: FigEdgePort should be removed from the FigNodeModelElement
      * hierarchy and so the need for this removed.
      */
     protected boolean invisibleAllowed = false;
-
 
     /**
      * Needed for loading. Warning: if false, a too small size might look bad!
@@ -496,7 +496,7 @@ public abstract class FigNodeModelElement
     public Object clone() {
         final FigNodeModelElement clone = (FigNodeModelElement) super.clone();
 
-        final Iterator cloneIter = clone.getFigs().iterator();
+        final Iterator<?> cloneIter = clone.getFigs().iterator();
         for (Object thisFig : getFigs()) {
             final Fig cloneFig = (Fig) cloneIter.next();
             if (thisFig == getBigPort()) {
@@ -607,14 +607,13 @@ public abstract class FigNodeModelElement
      * {@inheritDoc}
      */
     @Override
+    @SuppressWarnings({ "rawtypes", "unchecked" })
     public Vector getPopUpActions(MouseEvent me) {
-        ActionList popUpActions =
-            new ActionList(super.getPopUpActions(me), isReadOnly());
-        
-        RelationshipActionFactory relationshipActions = new RelationshipActionFactory();
-        
-        final List<Action> actions = relationshipActions.createContextPopupActions(getOwner());
+        final ActionList<Object> popUpActions = new ActionList<Object>(super.getPopUpActions(me), isReadOnly());
 
+        RelationshipActionFactory relationshipActions = new RelationshipActionFactory();
+
+        final List<Action> actions = relationshipActions.createContextPopupActions(getOwner());
         actions.addAll(ContextActionFactoryManager.getContextPopupActions());
 
         for (Action a : actions) {
@@ -695,12 +694,10 @@ public abstract class FigNodeModelElement
                 elements.add(element);
             }
         }
-        final Action[] stereoActions =
-            StereotypeUtility.getApplyStereotypeActions(elements);
+        final Action[] stereoActions = StereotypeUtility.getApplyStereotypeActions(elements);
         if (stereoActions != null) {
             popUpActions.add(0, new JSeparator());
-            final ArgoJMenu stereotypes =
-                new ArgoJMenu("menu.popup.apply-stereotypes");
+            final ArgoJMenu stereotypes = new ArgoJMenu("menu.popup.apply-stereotypes");
             for (Action action : stereoActions) {
                 stereotypes.addCheckItem(action);
             }
@@ -709,16 +706,14 @@ public abstract class FigNodeModelElement
 
         if (TargetManager.getInstance().getTargets().size() == 1) {
             // add stereotype view submenu
-            ArgoJMenu stereotypesView =
-                new ArgoJMenu("menu.popup.stereotype-view");
+            ArgoJMenu stereotypesView = new ArgoJMenu("menu.popup.stereotype-view");
 
             // TODO: There are cyclic dependencies between ActionStereotypeView*
             // and FigNodeModelElement.  Register these actions opaquely since
             // we don't what they are. - tfm
             stereotypesView.addRadioItem(new ActionStereotypeViewTextual(this));
             stereotypesView.addRadioItem(new ActionStereotypeViewBigIcon(this));
-            stereotypesView.addRadioItem(
-                    new ActionStereotypeViewSmallIcon(this));
+            stereotypesView.addRadioItem(new ActionStereotypeViewSmallIcon(this));
 
             popUpActions.add(0, stereotypesView);
         }
@@ -852,8 +847,8 @@ public abstract class FigNodeModelElement
         assert Model.getFacade().isAUMLElement(owner);
 
         if (Model.getFacade().getUmlVersion().startsWith("1")) {
-            final Collection er1 = Model.getFacade().getElementResidences(owner);
-            final Collection er2 = Model.getFacade().getResidentElements(component);
+            final Collection<?> er1 = Model.getFacade().getElementResidences(owner);
+            final Collection<?> er2 = Model.getFacade().getResidentElements(component);
             boolean found = false;
             // Find all ElementResidences between the class and the component:
             final Collection<Object> common = new ArrayList<Object>(er1);
@@ -869,17 +864,17 @@ public abstract class FigNodeModelElement
             }
             if (!found) {
                 // There was no ElementResidence yet, so let's create one:
-                Model.getCoreFactory().buildElementResidence(
-                        owner, component);
+                Model.getCoreFactory().buildElementResidence(owner, component);
             }
         } else {
             Object namespace = Model.getFacade().getNamespace(component);
-            Collection deps = Model.getFacade().getClientDependencies(owner);
+            Collection<?> deps = Model.getFacade().getClientDependencies(owner);
             for (Object cr : deps) {
                 if (Model.getFacade().isAComponentRealization(cr)) {
-                    Collection supps = Model.getFacade().getSuppliers(cr);
+                    Collection<?> supps = Model.getFacade().getSuppliers(cr);
                     for (Object supp : supps) {
-                        Object comp = Model.getFacade().getSuppliers(cr);
+                        // Was the following if supposed to compae against this?
+                        // Object comp = Model.getFacade().getSuppliers(cr);
                         if (supp == component) {
                             // The owner is already linked to the component
                             return;
@@ -1850,7 +1845,7 @@ public abstract class FigNodeModelElement
 
         int practicalView = getPracticalView();
         Object modelElement = getOwner();
-        Collection stereos = Model.getFacade().getStereotypes(modelElement);
+        Collection<?> stereos = Model.getFacade().getStereotypes(modelElement);
 
         boolean hiding =
             practicalView == DiagramAppearance.STEREOTYPE_VIEW_SMALL_ICON;
@@ -1956,7 +1951,7 @@ public abstract class FigNodeModelElement
     @Override
     public boolean hit(Rectangle r) {
         int cornersHit = countCornersContained(r.x, r.y, r.width, r.height);
-        if (_filled) {
+        if (isFilled()) {
             return cornersHit > 0 || intersects(r);
         }
         return (cornersHit > 0 && cornersHit < 4) || intersects(r);
@@ -2110,6 +2105,7 @@ public abstract class FigNodeModelElement
      * @param xInc the increment in the x direction
      * @param yInc the increment in the y direction
      */
+    @SuppressWarnings("unchecked")
     public void displace (int xInc, int yInc) {
         List<Fig> figsVector;
         Rectangle rFig = getBounds();
@@ -2585,6 +2581,8 @@ public abstract class FigNodeModelElement
      * override makeSelection and provide its own.
      */
     class SelectionDefaultClarifiers extends SelectionNodeClarifiers2 {
+
+        private static final long serialVersionUID = 1L;
 
         /** Construct a new SelectionNodeClarifiers for the given Fig
          *

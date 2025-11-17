@@ -54,11 +54,11 @@ import org.tigris.gef.presentation.FigEdge;
 import org.tigris.gef.presentation.FigNode;
 
 /**
- * This class defines a renderer object for UML Class Diagrams. In a
- * Class Diagram the following UML objects are displayed with the
- * following Figs: <p>
- *
- * <pre>
+ * This class defines a renderer object for UML Class Diagrams. 
+ * <p>
+ * In a Class Diagram the following UML objects are displayed with the
+ * following Figs: 
+ * <p> <pre>
  *  UML Object       ---  Fig
  *  ---------------------------------------
  *  Class            ---  FigClass
@@ -86,30 +86,24 @@ import org.tigris.gef.presentation.FigNode;
  */
 public class ClassDiagramRenderer extends UmlDiagramRenderer {
 
-    /**
-     * The UID.
-     */
-    static final long serialVersionUID = 675407719309039112L;
+    private static final Logger LOG = Logger.getLogger(ClassDiagramRenderer.class.getName());
 
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(ClassDiagramRenderer.class.getName());
+    static final long serialVersionUID = 675407719309039112L;
 
     /*
      * @see org.tigris.gef.graph.GraphNodeRenderer#getFigNodeFor(
      *         org.tigris.gef.graph.GraphModel,
      *         org.tigris.gef.base.Layer, java.lang.Object, java.util.Map)
      */
-    public FigNode getFigNodeFor(GraphModel gm, Layer lay,
-				 Object node, Map styleAttributes) {
+    @SuppressWarnings("rawtypes")
+    public FigNode getFigNodeFor(GraphModel<?, ?, ?> gm, Layer lay, Object node, Map styleAttributes) {
 
         FigNodeModelElement figNode = null;
 
         if (node == null) {
             throw new IllegalArgumentException("A node must be supplied");
         }
+
         // Although not generally true for GEF, for Argo we know that the layer
         // is a LayerPerspective which knows the associated diagram
         Diagram diag = ((LayerPerspective) lay).getDiagram();
@@ -125,9 +119,7 @@ public class ClassDiagramRenderer extends UmlDiagramRenderer {
         }
 
         lay.add(figNode);
-        figNode.setDiElement(
-                GraphChangeAdapter.getInstance().createElement(gm, node));
-
+        figNode.setDiElement(GraphChangeAdapter.getInstance().createElement(gm, node));
 
         return figNode;
 
@@ -135,15 +127,17 @@ public class ClassDiagramRenderer extends UmlDiagramRenderer {
 
     /**
      * Return a Fig that can be used to represent the given edge.
+     * <p>
      * Throws IllegalArgumentException if the edge is not of an expected type.
-     * Throws IllegalStateException if the edge generated has no source
-     *                               or dest port.
+     * Throws IllegalStateException if the edge generated has no source or dest port.
+     * 
      * {@inheritDoc}
      */
-    public FigEdge getFigEdgeFor(GraphModel gm, Layer lay,
-				 Object edge, Map styleAttribute) {
+    @SuppressWarnings("rawtypes")
+    public FigEdge getFigEdgeFor(GraphModel<?, ?, ?> gm, Layer lay, Object edge, Map styleAttribute) {
+
         LOG.log(Level.FINE, "making figedge for {0}", edge);
-        
+
         if (edge == null) {
             throw new IllegalArgumentException("A model edge must be supplied");
         }
@@ -155,18 +149,16 @@ public class ClassDiagramRenderer extends UmlDiagramRenderer {
         // Although not generally true for GEF, for Argo we know that the layer
         // is a LayerPerspective which knows the associated diagram
         Diagram diag = ((LayerPerspective) lay).getDiagram();
-        if (diag instanceof UMLDiagram
-                && ((UMLDiagram) diag).doesAccept(edge)) {
-            newEdge = (FigEdge) ((UMLDiagram) diag)
-                    .drop(edge, null);
+        if (diag instanceof UMLDiagram && ((UMLDiagram) diag).doesAccept(edge)) {
+            newEdge = (FigEdge) ((UMLDiagram) diag).drop(edge, null);
         } else {
             LOG.log(Level.SEVERE, "TODO: ClassDiagramRenderer getFigEdgeFor " + edge);
-            throw new IllegalArgumentException(
-                    "Edge is not a recognised type. Received "
-                    + edge.getClass().getName());
+            throw new IllegalArgumentException("Edge is not a recognised type. Received " + edge.getClass().getName());
         }
 
         addEdge(lay, newEdge, edge);
+
         return newEdge;
     }
+
 }

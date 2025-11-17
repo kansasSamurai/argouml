@@ -49,14 +49,17 @@ import org.tigris.gef.presentation.FigRRect;
 import org.tigris.gef.presentation.FigText;
 
 /**
- * A Fig that can represent a UML2 vertex. The current implementation
- * is limited to just handling States. Other vertices are currently handled
- * by different Figs but they will most likely all be handled here in future.
+ * A Fig that can represent a UML2 vertex. 
+ * <p>
+ * The current implementation is limited to just handling States. 
+ * Other vertices are currently handled by different Figs but they will 
+ * most likely all be handled here in future.
  */
 public class FigVertex extends FigNodeModelElement {
 
-    private static final Logger LOG =
-        Logger.getLogger(FigVertex.class.getName());
+    private static final Logger LOG = Logger.getLogger(FigVertex.class.getName());
+
+    private static final long serialVersionUID = 1L;
 
     private static final int MARGIN = 2;
 
@@ -105,8 +108,7 @@ public class FigVertex extends FigNodeModelElement {
         if (encloser != null) {
             // Get the region as the first Region in the State.
             // If there is no region in the StateMachine then create one.
-            List regions = Model.getStateMachinesHelper().getRegions(
-                    encloser.getOwner());
+            List<?> regions = Model.getStateMachinesHelper().getRegions(encloser.getOwner());
             if (regions.isEmpty()) {
                 // There are no regions so create one and
                 // place the vertex there.
@@ -130,11 +132,9 @@ public class FigVertex extends FigNodeModelElement {
             // If there is no region in the StateMachine then create one.
             ArgoDiagram diagram = (ArgoDiagram) lp.getDiagram();
             Object stateMachine = diagram.getOwner();
-            List regions =
-                Model.getStateMachinesHelper().getRegions(stateMachine);
+            List<?> regions = Model.getStateMachinesHelper().getRegions(stateMachine);
             if (regions.isEmpty()) {
-                region = Model.getUmlFactory().buildNode(
-                        Model.getMetaTypes().getRegion(), stateMachine);
+                region = Model.getUmlFactory().buildNode(Model.getMetaTypes().getRegion(), stateMachine);
             } else {
                 region = regions.get(0);
             }
@@ -341,7 +341,7 @@ public class FigVertex extends FigNodeModelElement {
     }
 
     public List<Rectangle> getTrapRects() {
-        List regions = Model.getStateMachinesHelper().getRegions(getOwner());
+        List<?> regions = Model.getStateMachinesHelper().getRegions(getOwner());
 
         ArrayList<Rectangle> rects = new ArrayList<Rectangle>(regions.size());
         if (regions.isEmpty()) {
@@ -409,6 +409,7 @@ public class FigVertex extends FigNodeModelElement {
     /*
      * @see org.tigris.gef.ui.PopupGenerator#getPopUpActions(java.awt.event.MouseEvent)
      */
+    @SuppressWarnings({ "rawtypes", "unchecked" })
     public Vector getPopUpActions(MouseEvent me) {
         Vector popUpActions = super.getPopUpActions(me);
         if (TargetManager.getInstance().getTargets().size() == 1) {
@@ -426,6 +427,9 @@ public class FigVertex extends FigNodeModelElement {
      * @author Bob Tarling
      */
     private class FigBody extends FigText {
+
+        private static final long serialVersionUID = 1L;
+
         public FigBody(int x, int y, int width, int height) {
             super (x, y, width, height);
             setFont(getSettings().getFont(Font.PLAIN));
@@ -444,23 +448,19 @@ public class FigVertex extends FigNodeModelElement {
      * @author Bob Tarling
      */
     private class FigRegionCompartment extends FigGroup {
+
+        private static final long serialVersionUID = 1L;
+
         public FigRegionCompartment(int x, int y, int width, int height) {
             super();
         }
 
         @Override
-        protected void setBoundsImpl(
-                final int x,
-                int y,
-                final int w,
-                int h) {
+        protected void setBoundsImpl(final int x, int y, final int w, int h) {
 
-            _x = x;
-            _y = y;
-            _w = w;
-            _h = h;
+            setBoundsNoEvent(x, y, w, h);
 
-            for (Iterator it = getFigs().iterator(); it.hasNext(); ) {
+            for (Iterator<?> it = getFigs().iterator(); it.hasNext(); ) {
                 Fig fig = (Fig) it.next();
                 if (it.hasNext()) {
                     fig.setBounds(x, y, w, fig.getMinimumSize().height);
@@ -477,7 +477,7 @@ public class FigVertex extends FigNodeModelElement {
         public Dimension getMinimumSize() {
             int minWidth = 0;
             int minHeight = 0;
-            for (Iterator it = getFigs().iterator(); it.hasNext(); ) {
+            for (Iterator<?> it = getFigs().iterator(); it.hasNext(); ) {
                 Fig fig = (Fig) it.next();
                 minWidth = Math.max(fig.getMinimumSize().width, minWidth);
                 if (it.hasNext()) {
@@ -493,7 +493,7 @@ public class FigVertex extends FigNodeModelElement {
         public void paint(Graphics g) {
             super.paint(g);
 
-            for (Iterator it = getFigs().iterator(); it.hasNext(); ) {
+            for (Iterator<?> it = getFigs().iterator(); it.hasNext(); ) {
                 Fig fig = (Fig) it.next();
                 if (it.hasNext()) {
                     g.setColor(getLineColor());

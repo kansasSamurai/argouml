@@ -55,12 +55,15 @@ import org.tigris.swidgets.Dialog;
  * @author Bob Tarling
  */
 public class ArgoDialog extends Dialog {
+
     private static Frame frame;
 
     /**
      * Suffix to calculate the mnemonic key from the key.
      */
     private static final String MNEMONIC_KEY_SUFFIX = ".mnemonic";
+
+    private static final long serialVersionUID = 1L;
 
     /**
      * @param f The frame to set.
@@ -115,8 +118,7 @@ public class ArgoDialog extends Dialog {
     protected void nameButton(AbstractButton button, String key) {
         if (button != null) {
             button.setText(Translator.localize(key));
-            String mnemonic =
-		Translator.localize(key + MNEMONIC_KEY_SUFFIX);
+            String mnemonic = Translator.localize(key + MNEMONIC_KEY_SUFFIX);
             if (mnemonic != null && mnemonic.length() > 0) {
                 button.setMnemonic(mnemonic.charAt(0));
             }
@@ -126,4 +128,5 @@ public class ArgoDialog extends Dialog {
     private void init() {
         UIUtils.loadCommonKeyMap(this);
     }
+
 }

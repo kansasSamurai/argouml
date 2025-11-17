@@ -69,24 +69,28 @@ public class FigClassifierRole extends FigNodeModelElement {
      * starts as the result of a create message.
      */
     private FigEmptyRect emptyFig;
+
     /**
      * This is the box head of the classifierRole containing the notation
      * and stereotypes.
      */
     private FigHead headFig;
+
     /**
      * This is the dashed lifeline under FigHead that contain the activation
      * blocks.
      */
     private FigLifeLine lifeLineFig;
-    
+
     // TODO: Do we need this? Is this the same as emptyFig.getHeight()?
     private int offset = 0;
-    
+
     /**
      * The minimum height of the classifier role.
      */
     private int minimumHeight;
+
+    private static final long serialVersionUID = 1L;
 
     /**
      * Construct a use case figure with the given owner, bounds, and rendering 
@@ -174,19 +178,16 @@ public class FigClassifierRole extends FigNodeModelElement {
                 ww, h - offset - headFig.getHeight());
         getBigPort().setBounds(x, y, ww, h);
 
-        _x = x;
-        _y = y;
-        _w = w;
-        _h = h;
-        
-        //TODO: I suspect this isn't needed call isn't needed but don't remove
+        this.setBoundsNoEvent(x, y, w, h);
+
+        // TODO: I suspect this isn't needed call isn't needed but don't remove
         // till out of alpha/beta stage
         updateEdges();
         //
-        
+
         firePropChange("bounds", oldBounds, getBounds());
     }
-    
+
     /*
      * This method is overridden in order to ignore change of the y coordinate
      * during dragging.
@@ -401,7 +402,9 @@ public class FigClassifierRole extends FigNodeModelElement {
      * @author penyaskito
      */
     class FigClassifierRolePort extends FigRect {
-        
+
+        private static final long serialVersionUID = 1L;
+
         /**
          * 
          */
@@ -409,7 +412,7 @@ public class FigClassifierRole extends FigNodeModelElement {
             super(0, 0, 0, 0, null, null);
             setLineWidth(0);
         }
-        
+
         @Override
         public Point getClosestPoint(Point anotherPt) {
             int width = FigActivation.DEFAULT_WIDTH;

@@ -57,8 +57,10 @@ import org.tigris.gef.ui.IStatusBar;
  * 
  * @author Tom Morris <tfmorris@gmail.com>
  */
-public class ArgoStatusBar extends StatusBar implements IStatusBar,
-        ArgoStatusEventListener, ArgoHelpEventListener {
+public class ArgoStatusBar extends StatusBar 
+    implements IStatusBar, ArgoStatusEventListener, ArgoHelpEventListener {
+
+    private static final long serialVersionUID = 1L;
 
     /**
      * Default constructor.  Registers itself to receive Help & Status events
@@ -66,6 +68,7 @@ public class ArgoStatusBar extends StatusBar implements IStatusBar,
      */
     public ArgoStatusBar() {
         super();
+
         ArgoEventPump.addListener(ArgoEventTypes.ANY_HELP_EVENT, this);
         ArgoEventPump.addListener(ArgoEventTypes.ANY_STATUS_EVENT, this);
     }

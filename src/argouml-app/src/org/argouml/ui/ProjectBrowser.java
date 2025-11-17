@@ -135,8 +135,8 @@ import org.tigris.toolbar.layouts.DockBorderLayout;
  *
  * @stereotype singleton
  */
-public final class ProjectBrowser
-    extends JFrame
+@SuppressWarnings("deprecation")
+public final class ProjectBrowser extends JFrame 
     implements PropertyChangeListener, TargetListener {
 
     /**
@@ -181,12 +181,10 @@ public final class ProjectBrowser
      */
     private static boolean isMainApplication;
 
-
     /**
      * Member attribute to contain the singleton.
      */
     private static ProjectBrowser theInstance;
-
 
     private String appName = "ProjectBrowser";
 
@@ -544,6 +542,7 @@ public final class ProjectBrowser
         return toolbarBoundary;
     }
 
+    @SuppressWarnings("rawtypes")
     private void createDetailsPanes() {
         /*
          * Work in progress here to allow multiple details panes with different
@@ -588,7 +587,7 @@ public final class ProjectBrowser
         }
 
         // Add target listeners for details panes
-        Iterator it = detailsPanesByCompassPoint.entrySet().iterator();
+        Iterator<?> it = detailsPanesByCompassPoint.entrySet().iterator();
         while (it.hasNext()) {
             TargetManager.getInstance().addTargetListener(
                     (DetailsPane) ((Map.Entry) it.next()).getValue());
@@ -764,24 +763,6 @@ public final class ProjectBrowser
     }
 
     /**
-     * The method used by the NavigatorPane, MultiEditor and DetailsPane
-     * to set the target of the application.<p>
-     *
-     * the target is either a Model Element (usually selected in
-     * the Navigation pane or Properties panel) or a Fig (selected in
-     * a diagram).<p>
-     *
-     * The concept of a selection transaction is used to prevent a change
-     * of target in one view creating a call back to this method, which
-     * would then change the target in all views again...<p>
-     *
-     * @param o the target
-     */
-    private void setTarget(Object o) {
-        TargetManager.getInstance().setTarget(o);
-    }
-
-    /**
      * Select the tab page containing the todo item.
      *
      * @param o the todo item to select
@@ -790,7 +771,7 @@ public final class ProjectBrowser
      */
     @Deprecated
     public void setToDoItem(Object o) {
-        Iterator it = detailsPanesByCompassPoint.values().iterator();
+        Iterator<DetailsPane> it = detailsPanesByCompassPoint.values().iterator();
         while (it.hasNext()) {
             DetailsPane detailsPane = (DetailsPane) it.next();
             if (detailsPane.setToDoItem(o)) {
@@ -811,6 +792,7 @@ public final class ProjectBrowser
      *             the only place this is used is to communicate between WizStep
      *             and TabToDo in the Cognitive subsystem.
      */
+    @SuppressWarnings({ "rawtypes", "unchecked" })
     @Deprecated
     public AbstractArgoJPanel getTab(Class tabClass) {
         // In theory there can be multiple details pane (work in
@@ -1108,7 +1090,7 @@ public final class ProjectBrowser
      */
     private void determineRemoveEnabled() {
         Editor editor = Globals.curEditor();
-        Collection figs = editor.getSelectionManager().getFigs();
+        Collection<?> figs = editor.getSelectionManager().getFigs();
         boolean removeEnabled = !figs.isEmpty();
         GraphModel gm = editor.getGraphModel();
         if (gm instanceof UMLMutableGraphSupport) {
@@ -1419,12 +1401,13 @@ public final class ProjectBrowser
      * Simulate some errors to repair.
      * Replace with junits - Bob
      */
+    @SuppressWarnings("unused")
     private void testSimulateErrors() {
         // Change to true to enable testing
         if (false) {
             Layer lay =
                 Globals.curEditor().getLayerManager().getActiveLayer();
-            List figs = lay.getContentsNoEdges();
+            List<?> figs = lay.getContentsNoEdges();
             // A Fig with a null owner
             if (figs.size() > 0) {
                 Fig fig = (Fig) figs.get(0);

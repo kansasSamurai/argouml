@@ -37,11 +37,11 @@
 // UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 package org.argouml.application.events;
+
 import org.argouml.application.api.ArgoEventListener;
 
 /** 
- * An interface that objects interested in ArgoDiagramAppearanceEvent
- *  notifications must extend.
+ * An interface for classes interested in ArgoDiagramAppearanceEvent notifications.
  *
  *  @author Aleksandar
  */
@@ -50,8 +50,10 @@ public interface ArgoDiagramAppearanceEventListener extends ArgoEventListener {
 
     /**
      * Invoked when any aspect of the notation has been changed.
+     * 
      * @param e <code>ArgoNotationEvent</code> describing the change.
      */
     public void diagramFontChanged(ArgoDiagramAppearanceEvent e);
+
 }
 

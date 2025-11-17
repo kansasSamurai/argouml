@@ -137,9 +137,8 @@ import org.tigris.gef.presentation.FigText;
  * interfaces in the next release.  The corresponding methods have been marked
  * as deprecated.
  */
-public abstract class FigEdgeModelElement
-    extends FigEdgePoly
-    implements
+public abstract class FigEdgeModelElement extends FigEdgePoly
+        implements
         VetoableChangeListener,
         DelayedVChangeListener,
         MouseListener,
@@ -155,8 +154,9 @@ public abstract class FigEdgeModelElement
         DiagramElement,
         Owned {
 
-    private static final Logger LOG =
-        Logger.getLogger(FigEdgeModelElement.class.getName());
+    private static final Logger LOG = Logger.getLogger(FigEdgeModelElement.class.getName());
+
+    private static final long serialVersionUID = 1L;
 
     private DiElement diElement = null;
 
@@ -239,7 +239,7 @@ public abstract class FigEdgeModelElement
         setBetweenNearestPoints(true);
     }
 
-
+    @SuppressWarnings("deprecation")
     private void initOwner(Object element) {
         if (element != null) {
             if (!Model.getFacade().isAUMLElement(element)) {
@@ -336,10 +336,10 @@ public abstract class FigEdgeModelElement
      * @return a Vector containing a combination of these 4 types: Action,
      *         JMenu, JMenuItem, JSeparator.
      */
+    @SuppressWarnings("unchecked")
     @Override
-    public Vector getPopUpActions(MouseEvent me) {
-        ActionList popUpActions =
-            new ActionList(super.getPopUpActions(me), isReadOnly());
+    public Vector<Object> getPopUpActions(MouseEvent me) {
+        ActionList<Object> popUpActions = new ActionList<Object>(super.getPopUpActions(me), isReadOnly());
 
         // Added this part to load the extra menu content
         final List<Action> modulesActions =
@@ -958,7 +958,6 @@ public abstract class FigEdgeModelElement
         if (getOwner() == null) {
             return;
         }
-        Object modelElement = getOwner();
         stereotypeFig.populate();
     }
 
@@ -1080,7 +1079,7 @@ public abstract class FigEdgeModelElement
         }
 
         /* TODO: MVW: Why is this not done in GEF? */
-        Iterator it = getPathItemFigs().iterator();
+        Iterator<?> it = getPathItemFigs().iterator();
         while (it.hasNext()) {
             ((Fig) it.next()).deleteFromModel();
         }
@@ -1141,17 +1140,17 @@ public abstract class FigEdgeModelElement
      */
     @Override
     public boolean hit(Rectangle r) {
-	// Check if labels etc have been hit
-	// Apparently GEF does require PathItems to be "annotations"
-	// which ours aren't, so until that is resolved...
-	Iterator it = getPathItemFigs().iterator();
-	while (it.hasNext()) {
-	    Fig f = (Fig) it.next();
-	    if (f.hit(r)) {
-		return true;
-	    }
-	}
-	return super.hit(r);
+        // Check if labels etc have been hit
+        // Apparently GEF does require PathItems to be "annotations"
+        // which ours aren't, so until that is resolved...
+        Iterator<?> it = getPathItemFigs().iterator();
+        while (it.hasNext()) {
+            Fig f = (Fig) it.next();
+            if (f.hit(r)) {
+                return true;
+            }
+        }
+        return super.hit(r);
     }
 
     /*
@@ -1192,7 +1191,7 @@ public abstract class FigEdgeModelElement
         }
 
         /* TODO: MVW: Why is this not done in GEF? */
-        Iterator it = getPathItemFigs().iterator();
+        Iterator<?> it = getPathItemFigs().iterator();
         while (it.hasNext()) {
             Fig fig = (Fig) it.next();
             fig.removeFromDiagram();
@@ -1293,7 +1292,7 @@ public abstract class FigEdgeModelElement
             throw new IllegalArgumentException("Can't search for a null owner");
         }
 
-        List contents = PgmlUtility.getContentsNoEdges(getLayer());
+        List<?> contents = PgmlUtility.getContentsNoEdges(getLayer());
         int figCount = contents.size();
         for (int figIndex = 0; figIndex < figCount; ++figIndex) {
             Fig fig = (Fig) contents.get(figIndex);
@@ -1551,7 +1550,6 @@ public abstract class FigEdgeModelElement
      * @param project the project
      * @deprecated
      */
-    @SuppressWarnings("deprecation")
     @Deprecated
     public void setProject(Project project) {
         throw new UnsupportedOperationException();
@@ -1697,7 +1695,6 @@ public abstract class FigEdgeModelElement
      *             is implemented in GEF, so we'll leave this implementation
      *             here to block any attempts to use it within ArgoUML.
      */
-    @SuppressWarnings("deprecation")
     @Deprecated
     public void setOwner(Object owner) {
         if (owner != getOwner()) {
@@ -1713,6 +1710,7 @@ public abstract class FigEdgeModelElement
      *
      * @see org.tigris.gef.presentation.FigEdgePoly#computeRouteImpl()
      */
+    @SuppressWarnings("deprecation")
     public void computeRouteImpl() {
 
         Fig sourcePortFig = getSourcePortFig();
@@ -1742,8 +1740,6 @@ public abstract class FigEdgeModelElement
                 _initiallyLaidOut = true;
             }
             FigPoly p = ((FigPoly) getFig());
-
-
 
             Point srcPt = sourcePortFig.getCenter();
             Point dstPt = destPortFig.getCenter();
@@ -1809,4 +1805,5 @@ public abstract class FigEdgeModelElement
         }
         return null;
     }
+
 }

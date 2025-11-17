@@ -63,16 +63,16 @@ import org.argouml.uml.diagram.ArgoDiagram;
 import org.argouml.uml.diagram.DiagramFactory;
 
 /**
- * This class manages the projects loaded in argouml,
- * and what the current project is. <p>
- *
+ * This class manages the projects loaded in argouml.
+ * [and what the current project is. < deprecated but not removed]
+ * <p>
  * Classes in ArgoUML can ask this class for the current
  * project and set the current project.  Since we only have one
  * project in ArgoUML at the moment, this class does not manage a list
  * of projects like one would expect. This could be a nice extension
  * for the future of ArgoUML.  As soon as the current project is
- * changed, a property changed event is fired. <p>
- *
+ * changed, a property changed event is fired. 
+ * <p>
  * TODO: Move everything related to the creation of a project
  * into the ProjectFactory.
  *
@@ -80,12 +80,14 @@ import org.argouml.uml.diagram.DiagramFactory;
  * @author jaap.branderhorst@xs4all.nl
  * @stereotype singleton
  */
+@SuppressWarnings("deprecation")
 public final class ProjectManager implements ModelCommandCreationObserver {
 
     /**
-     * The name of the property that defines the current project.  The values
-     * passed are Projects, not Strings.  The 'name' here refers to the name
-     * of this property, not the name of the project.
+     * The name of the property that defines the current project.  
+     * <p>
+     * The values passed are Projects, not Strings.  
+     * The 'name' here refers to the name of this property, not the name of the project.
      *
      * @deprecated for 0.27.2 by tfmorris. Listeners of this event which expect
      *             it to indicate a new project being opened should listen for
@@ -97,13 +99,12 @@ public final class ProjectManager implements ModelCommandCreationObserver {
     public static final String CURRENT_PROJECT_PROPERTY_NAME = "currentProject";
 
     /**
-     * Property name for list of current open projects.  Old and new property
-     * values are of type Project[] (arrays of Projects).
+     * Property name for list of current open projects.  
+     * Old and new property values are of type Project[] (arrays of Projects).
      */
     public static final String OPEN_PROJECTS_PROPERTY = "openProjects";
 
-    private static final Logger LOG =
-        Logger.getLogger(ProjectManager.class.getName());
+    private static final Logger LOG = Logger.getLogger(ProjectManager.class.getName());
 
     /**
      * The singleton instance of this class.
@@ -121,6 +122,7 @@ public final class ProjectManager implements ModelCommandCreationObserver {
      * Flag to indicate we are creating a new current project.
      * TODO: This isn't a thread-safe way of doing mutual exclusion.
      */
+    @SuppressWarnings("unused")
     private boolean creatingCurrentProject;
 
     private Action saveAction;
@@ -154,6 +156,7 @@ public final class ProjectManager implements ModelCommandCreationObserver {
      */
     private ProjectManager() {
         super();
+
         Model.setModelCommandCreationObserver(this);
     }
 
@@ -182,8 +185,7 @@ public final class ProjectManager implements ModelCommandCreationObserver {
      * @param oldValue The old value.
      * @param newValue The new value.
      */
-    void firePropertyChanged(String propertyName,
-                                     Object oldValue, Object newValue) {
+    void firePropertyChanged(String propertyName, Object oldValue, Object newValue) {
         // Guaranteed to return a non-null array
         Object[] listeners = listenerList.getListenerList();
         // Process the listeners last to first, notifying
@@ -238,8 +240,7 @@ public final class ProjectManager implements ModelCommandCreationObserver {
     }
 
     private void notifyProjectAdded(Project newProject, Project oldProject) {
-        firePropertyChanged(CURRENT_PROJECT_PROPERTY_NAME,
-                oldProject, newProject);
+        firePropertyChanged(CURRENT_PROJECT_PROPERTY_NAME, oldProject, newProject);
         // TODO: Tentative implementation. Do we want something that updates
         // the list of open projects or just simple open and close events? -tfm
         firePropertyChanged(OPEN_PROJECTS_PROPERTY,
@@ -273,8 +274,7 @@ public final class ProjectManager implements ModelCommandCreationObserver {
     }
 
     /**
-     * @return a list of the currently open Projects in the order they were
-     * opened
+     * @return a list of the currently open Projects in the order they were opened
      */
     public List<Project> getOpenProjects() {
         List<Project> result = new ArrayList<Project>();
@@ -286,6 +286,7 @@ public final class ProjectManager implements ModelCommandCreationObserver {
 
     /**
      * Makes an empty project.
+     * 
      * @return Project the empty project
      */
     public Project makeEmptyProject() {
@@ -463,7 +464,7 @@ public final class ProjectManager implements ModelCommandCreationObserver {
         Object model = Model.getModelManagementFactory().createModel();
         Model.getCoreHelper().setName(model,
                 Translator.localize("misc.untitled-model"));
-        Collection roots = new ArrayList();
+        Collection<Object> roots = new ArrayList<Object>();
         roots.add(model);
         project.setRoots(roots);
         project.setCurrentNamespace(model);
@@ -482,7 +483,7 @@ public final class ProjectManager implements ModelCommandCreationObserver {
         Object model = Model.getModelManagementFactory().createProfile();
         Model.getCoreHelper().setName(model,
                 Translator.localize("misc.untitled-profile"));
-        Collection roots = new ArrayList();
+        Collection<Object> roots = new ArrayList<Object>();
         roots.add(model);
         project.setRoots(roots);
         project.setCurrentNamespace(model);

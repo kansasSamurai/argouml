@@ -67,23 +67,26 @@ import org.tigris.gef.base.LayerGrid;
  * 
  * @author Michiel
  */
+@SuppressWarnings("rawtypes")
 public class ActionAdjustGrid extends AbstractAction {
 
     private final Map<String, Comparable> myMap;
-    private static final String DEFAULT_ID = "03";
+
     private static ButtonGroup myGroup;
 
-    private static final int DEFAULT_MASK = 
-        Toolkit.getDefaultToolkit().getMenuShortcutKeyMask();
+    private static final int DEFAULT_MASK = Toolkit.getDefaultToolkit().getMenuShortcutKeyMask();
+
+    private static final String DEFAULT_ID = "03";
+
+    private static final long serialVersionUID = 1L;
 
     /**
-     * @param map this map contains the values for 
-     *          the spacing, paintLines and paintDots. 
+     * @param map this map contains the values for the spacing, paintLines and paintDots. 
      * @param name the name for this action
      */
-    private ActionAdjustGrid(final Map<String, Comparable> map,
-            final String name) {
+    private ActionAdjustGrid(final Map<String, Comparable> map, final String name) {
         super();
+
         myMap = map;
         putValue(Action.NAME, name);
     }

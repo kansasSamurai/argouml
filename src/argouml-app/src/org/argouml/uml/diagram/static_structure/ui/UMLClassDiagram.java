@@ -93,10 +93,12 @@ import org.tigris.gef.presentation.FigNode;
  *
  * @author jrobbins@ics.uci.edy
  */
-public class UMLClassDiagram extends UMLDiagram implements ClassDiagram {
+public class UMLClassDiagram extends UMLDiagram 
+    implements ClassDiagram {
 
-    private static final Logger LOG =
-        Logger.getLogger(UMLClassDiagram.class.getName());
+    private static final Logger LOG = Logger.getLogger(UMLClassDiagram.class.getName());
+
+    private static final long serialVersionUID = 1L;
 
     ////////////////
     // actions for toolbar
@@ -172,25 +174,24 @@ public class UMLClassDiagram extends UMLDiagram implements ClassDiagram {
      */
     public void setNamespace(Object ns) {
         if (!Model.getFacade().isANamespace(ns)) {
-            LOG.log(Level.SEVERE,
-                    "Illegal argument. "
-                    + "Object " + ns + " is not a namespace");
-            throw new IllegalArgumentException("Illegal argument. "
-            			       + "Object " + ns
-            			       + " is not a namespace");
+            LOG.log(Level.SEVERE, "Illegal argument. " + "Object " + ns + " is not a namespace");
+            throw new IllegalArgumentException("Illegal argument. " + "Object " + ns + " is not a namespace");
         }
+
         boolean init = (null == getNamespace());
         super.setNamespace(ns);
+
         ClassDiagramGraphModel gm = (ClassDiagramGraphModel) getGraphModel();
         gm.setHomeModel(ns);
+
         if (init) {
-            LayerPerspective lay =
-                new LayerPerspectiveMutable(Model.getFacade().getName(ns), gm);
             ClassDiagramRenderer rend = new ClassDiagramRenderer(); // singleton
+            LayerPerspective lay = new LayerPerspectiveMutable(Model.getFacade().getName(ns), gm);
             lay.setGraphNodeRenderer(rend);
             lay.setGraphEdgeRenderer(rend);
             setLayer(lay);
         }
+
     }
 
     /*
@@ -264,6 +265,7 @@ public class UMLClassDiagram extends UMLDiagram implements ClassDiagram {
         return actions;
     }
 
+    @SuppressWarnings("unused")
     private Object getPackageActions() {
         // TODO: To enable models and subsystems, change this flag
         // Work started by Markus I believe where does this stand? - Bob.
@@ -661,10 +663,9 @@ public class UMLClassDiagram extends UMLDiagram implements ClassDiagram {
     	return Model.getFacade().isANamespace(base);
     }
 
-    public Collection getRelocationCandidates(Object root) {
-        return
-        Model.getModelManagementHelper().getAllModelElementsOfKindWithModel(
-            root, Model.getMetaTypes().getNamespace());
+    public Collection<?> getRelocationCandidates(Object root) {
+        return Model.getModelManagementHelper()
+                .getAllModelElementsOfKindWithModel(root, Model.getMetaTypes().getNamespace());
     }
 
     /*
@@ -795,7 +796,7 @@ public class UMLClassDiagram extends UMLDiagram implements ClassDiagram {
             figEdge.setDestPortFig(destFig);
         } else if (Model.getFacade().isALink(modelElement)) {
             figEdge = new FigLink(modelElement, settings);
-            Collection linkEndsColn = Model.getFacade().getConnections(modelElement);
+            Collection<?> linkEndsColn = Model.getFacade().getConnections(modelElement);
 
             Object[] linkEnds = linkEndsColn.toArray();
             Object fromInst = Model.getFacade().getInstance(linkEnds[0]);
@@ -959,6 +960,7 @@ public class UMLClassDiagram extends UMLDiagram implements ClassDiagram {
      * @param modelElement the model element to find presentation for
      * @return the FigNode presentation of the model element
      */
+    @SuppressWarnings("deprecation")
     private FigNode getNodePresentationFor(Layer lay, Object modelElement) {
         assert modelElement != null : "A modelElement must be supplied";
         for (Object fig : lay.getContentsNoEdges()) {

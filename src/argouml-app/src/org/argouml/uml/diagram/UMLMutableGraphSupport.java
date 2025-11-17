@@ -57,7 +57,11 @@ import org.tigris.gef.base.Editor;
 import org.tigris.gef.base.Globals;
 import org.tigris.gef.base.Mode;
 import org.tigris.gef.base.ModeManager;
+import org.tigris.gef.graph.GraphEdge;
 import org.tigris.gef.graph.MutableGraphSupport;
+import org.tigris.gef.graph.presentation.NetEdge;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 
 
 /**
@@ -68,25 +72,22 @@ import org.tigris.gef.graph.MutableGraphSupport;
  * @author mkl@tigris.org
  * @since November 14, 2002, 10:20 PM
  */
+@SuppressWarnings({ "unchecked", "rawtypes", "serial" })
 public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
 
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(UMLMutableGraphSupport.class.getName());
+    private static final Logger LOG = Logger.getLogger(UMLMutableGraphSupport.class.getName());
 
     private DiDiagram diDiagram;
 
     /**
      * Contains all the nodes in the graphmodel/diagram.
      */
-    private List nodes = new ArrayList();
+    private List<NetNode> nodes = new ArrayList<>();
 
     /**
      * Contains all the edges in the graphmodel/diagram.
      */
-    private List edges = new ArrayList();
+    private List<GraphEdge> edges = new ArrayList<>();
 
     /**
      * The owning namespace or "home model" of this diagram, not all
@@ -117,7 +118,8 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      * @see org.tigris.gef.graph.MutableGraphSupport#getNodes()
      * @return List of nodes in the graphmodel/diagram
      */
-    public List getNodes() {
+    @Override
+    public List<NetNode> getNodes() {
         return nodes;
     }
 
@@ -126,23 +128,38 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      *
      * @return List of edges in the graphmodel/diagram
      */
-    public List getEdges() {
+    @Override
+    public List<GraphEdge> getEdges() {
         return edges;
+    }
+
+    @Override
+    public Collection<NetNode> getNodes(Collection<NetNode> c) {
+        c.addAll(getNodes());
+        return c;
+    }
+
+    @Override
+    public Collection<GraphEdge> getEdges(Collection<GraphEdge> c) {
+        c.addAll(getEdges());
+        return c;
     }
 
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#containsNode(java.lang.Object)
      */
-    public boolean containsNode(Object node) {
-	return nodes.contains(node);
+    @Override
+    public boolean containsNode(NetNode node) {
+        return nodes.contains(node);
     }
 
     /**
      * @param edge the candidate edge
      * @return true if it is contained
      */
-    public boolean constainsEdge(Object edge) {
-	return edges.contains(edge);
+    @Override
+    public boolean containsEdge(GraphEdge edge) {
+        return edges.contains(edge);
     }
 
     /**
@@ -151,12 +168,13 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      * @param node node to remove
      */
     @Override
-    public void removeNode(Object node) {
-	if (!containsNode(node)) {
-	    return;
-	}
-	nodes.remove(node);
-//	fireNodeRemoved(node);
+    public void removeNode(NetNode node) {
+        if (!containsNode(node)) {
+            return;
+        }
+        nodes.remove(node);
+        // why is this fire event commented out, but the edge equivalent is not??
+        //	fireNodeRemoved(node);
     }
 
     /**
@@ -165,34 +183,35 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      * @param edge edge to remove
      */
     @Override
-    public void removeEdge(Object edge) {
-	if (!containsEdge(edge)) {
-	    return;
-	}
-	edges.remove(edge);
-	fireEdgeRemoved(edge);
+    public void removeEdge(GraphEdge edge) {
+        if (!containsEdge(edge)) {
+            return;
+        }
+        edges.remove(edge);
+        fireEdgeRemoved(edge);
     }
 
     /**
      * Assume that anything can be connected to anything unless overridden
-     * in a subclass.
+     * by a subclass.
      *
      * {@inheritDoc}
      */
-    public boolean canConnect(Object fromP, Object toP) {
+    @Override
+    public boolean canConnect(NetPort fromPort, NetPort toPort ) {
         return true;
     }
 
 
     /**
-     * The connect method without specifying a connection
-     * type is unavailable in the ArgoUML implmentation.
+     * The connect method, without specifying a connection type,
+     * is unavailable in the ArgoUML implmentation.
      *
      * {@inheritDoc}
      */
-    public Object connect(Object fromPort, Object toPort) {
-        throw new UnsupportedOperationException(
-                "The connect method is not supported");
+    @Override
+    public NetEdge connect(NetPort fromPort, NetPort toPort) {
+        throw new UnsupportedOperationException("The connect method is not supported");
     }
 
     /**
@@ -205,9 +224,10 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
     }
 
     /**
-     * Set the namespace or homemodel of the diagram.  This will become the
-     * default namespace for any model elements which are created on
-     * the diagram.
+     * Set the namespace or homemodel of the diagram.  
+     * <p>
+     * This will become the default namespace for any model elements 
+     * which are created on the diagram.
      *
      * @param ns the namespace
      */
@@ -225,7 +245,8 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      *
      * {@inheritDoc}
      */
-    public Object connect(Object fromPort, Object toPort, Class edgeClass) {
+    @Override
+    public GraphEdge connect(NetPort fromPort, NetPort toPort, Class edgeClass) {
         return connect(fromPort, toPort, (Object) edgeClass);
     }
 
@@ -245,7 +266,7 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      *                   <code>edgeClass</code> if we succeeded,
      *                   <code>null</code> otherwise)
      */
-    public Object connect(Object fromPort, Object toPort, Object edgeType) {
+    public GraphEdge connect(NetPort fromPort, NetPort toPort, Object edgeType) {
         // If this was an association then there will be relevant
         // information to fetch out of the mode arguments.  If it
         // not an association then these will be passed forward
@@ -256,12 +277,14 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
         Dictionary args = mode.getArgs();
         Object style = args.get("aggregation");
         Boolean unidirectional = (Boolean) args.get("unidirectional");
+
+        @SuppressWarnings("deprecation")
         Object model = getProject().getModel();
 
         // Create the UML connection of the given type between the
         // given model elements.
         // default aggregation (none)
-        Object connection =
+        GraphEdge connection =
             buildConnection(
                 edgeType, fromPort, style, toPort,
                 null, unidirectional,
@@ -301,8 +324,7 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      *                   <code>edgeClass</code> if we succeeded,
      *                   <code>null</code> otherwise)
      */
-    public Object connect(Object fromPort, Object toPort, Object edgeType,
-            Map styleAttributes) {
+    public GraphEdge connect(NetPort fromPort, NetPort toPort, NetPort edgeType, Map styleAttributes) {
         return null;
     }
 
@@ -310,13 +332,16 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#canAddNode(java.lang.Object)
      */
-    public boolean canAddNode(Object node) {
+    @Override
+    public boolean canAddNode(NetNode node) {
         if (node == null) {
             return false;
         }
+
         if (Model.getFacade().isAComment(node)) {
             return true;
         }
+
         return false;
     }
 
@@ -328,16 +353,17 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      * @return      The source port for the edge, or <code>null</code> if the
      *              edge given is of the wrong type or has no source defined.
      */
-    public Object getSourcePort(Object edge) {
+    @Override
+    public NetPort getSourcePort(GraphEdge edge) {
 
         if (edge instanceof CommentEdge) {
-            return ((CommentEdge) edge).getSource();
+            return (NetPort)edge.getSource(); // rick: this will probably blow up in some circumstances
         } else if (Model.getFacade().isARelationship(edge)
             || Model.getFacade().isATransition(edge)
             || Model.getFacade().isAAssociationEnd(edge))  {
-            return Model.getUmlHelper().getSource(edge);
+            return (NetPort) Model.getUmlHelper().getSource(edge);
         } else if (Model.getFacade().isALink(edge)) {
-            return Model.getCommonBehaviorHelper().getSource(edge);
+            return (NetPort) Model.getCommonBehaviorHelper().getSource(edge);
         }
 
         // Don't know what to do otherwise
@@ -358,18 +384,19 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      *              the edge given is otf the wrong type or has no destination
      *              defined.
      */
-    public Object getDestPort(Object edge) {
+    @Override
+    public NetPort getDestPort(GraphEdge edge) {
         if (edge instanceof CommentEdge) {
-            return ((CommentEdge) edge).getDestination();
+            return (NetPort)edge.getDest();
         } else if (Model.getFacade().isAAssociation(edge)) {
             List conns = new ArrayList(Model.getFacade().getConnections(edge));
-            return conns.get(1);
+            return (NetPort) conns.get(1);
         } else if (Model.getFacade().isARelationship(edge)
                 || Model.getFacade().isATransition(edge)
                 || Model.getFacade().isAAssociationEnd(edge)) {
-            return Model.getUmlHelper().getDestination(edge);
+            return (NetPort) Model.getUmlHelper().getDestination(edge);
         } else if (Model.getFacade().isALink(edge)) {
-            return Model.getCommonBehaviorHelper().getDestination(edge);
+            return (NetPort) Model.getCommonBehaviorHelper().getDestination(edge);
         }
 
         // Don't know what to do otherwise
@@ -384,34 +411,36 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#canAddEdge(java.lang.Object)
      */
-    public boolean canAddEdge(Object edge) {
+    @Override
+    public boolean canAddEdge(GraphEdge edge) {
         if (edge instanceof CommentEdge) {
             CommentEdge ce = (CommentEdge) edge;
             return isConnectionValid(CommentEdge.class,
                     ce.getSource(),
                     ce.getDestination());
-        } else if (edge != null
-                && Model.getUmlFactory().isConnectionType(edge)) {
-            return isConnectionValid(edge.getClass(),
+        } else if (edge != null && Model.getUmlFactory().isConnectionType(edge)) {
+            return isConnectionValid(
+                edge.getClass(),
                 Model.getUmlHelper().getSource(edge),
                 Model.getUmlHelper().getDestination(edge));
         }
+
         return false;
     }
 
     /*
      * @see org.tigris.gef.graph.MutableGraphModel#addNodeRelatedEdges(java.lang.Object)
      */
-    public void addNodeRelatedEdges(Object node) {
+    @Override
+    public void addNodeRelatedEdges(NetNode node) {
         if (Model.getFacade().isANamedElement(node)) {
-            List specs =
-                new ArrayList(Model.getFacade().getClientDependencies(node));
+            List specs = new ArrayList(Model.getFacade().getClientDependencies(node));
             specs.addAll(Model.getFacade().getSupplierDependencies(node));
             Iterator iter = specs.iterator();
             while (iter.hasNext()) {
                 Object dependency = iter.next();
-                if (canAddEdge(dependency)) {
-                    addEdge(dependency);
+                if (canAddEdge((GraphEdge) dependency)) {
+                    addEdge((GraphEdge) dependency);
                     // return;
                 }
             }
@@ -420,7 +449,7 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
         // Commentlinks for comments. Iterate over all the comment links
         // to find the comment and annotated elements.
 
-        Collection cmnt = new ArrayList();
+        Collection<?> cmnt = new ArrayList<>();
         if (Model.getFacade().isAComment(node)) {
             cmnt.addAll(Model.getFacade().getAnnotatedElements(node));
         }
@@ -439,8 +468,7 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
     }
 
     /**
-     * Create an edge of the given type and connect it to the
-     * given nodes.
+     * Create an edge of the given type and connect it to the given nodes.
      *
      * @param edgeType       the UML object type of the connection
      * @param fromElement    the UML object for the "from" element
@@ -453,7 +481,7 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      * @param namespace      the namespace to use if it can't be determined
      * @return               the newly build connection (UML object)
      */
-    protected Object buildConnection(
+    protected GraphEdge buildConnection(
             Object edgeType,
             Object fromElement,
             Object fromStyle,
@@ -462,14 +490,13 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
             Object unidirectional,
             Object namespace) {
 
-        Object connection = null;
+        GraphEdge connection = null;
         if (edgeType == CommentEdge.class) {
-            connection =
-                buildCommentConnection(fromElement, toElement);
+            connection = buildCommentConnection(fromElement, toElement);
         } else {
             try {
                 connection =
-                    Model.getUmlFactory().buildConnection(
+                    (GraphEdge) Model.getUmlFactory().buildConnection(
                             edgeType,
                             fromElement,
                             fromStyle,
@@ -505,7 +532,7 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      * @return A commentEdge representing the model behind the connection
      *         between a comment and an annotated modelelement.
      */
-    public CommentEdge buildCommentConnection(Object from, Object to) {
+    public GraphEdge buildCommentConnection(Object from, Object to) {
         if (from == null || to == null) {
             throw new IllegalArgumentException("Either fromNode == null "
                                        + "or toNode == null");
@@ -596,7 +623,7 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      * @param p the project
      */
     public void setProject(Project p) {
-	project = p;
+        project = p;
     }
 
     /**
@@ -604,6 +631,6 @@ public abstract class UMLMutableGraphSupport extends MutableGraphSupport {
      * @return the project
      */
     public Project getProject() {
-	return project;
+        return project;
     }
 }

@@ -21,16 +21,25 @@ import org.tigris.gef.presentation.FigGroup;
 import org.tigris.gef.presentation.FigNode;
 
 /**
- * The Fig for all node diagram elements. All specialist diagram elements
- * decorate this to get specialist behaviour 
+ * The Fig for all node diagram elements. 
+ * <p>
+ * All specialist diagram elements decorate this to get specialist behaviour.
+ * 
  * @author Bob Tarling
  */
-class FigBaseNode extends FigNode implements DiagramNode {
+class FigBaseNode extends FigNode 
+    implements DiagramNode {
 
     private FigBasePresentation displayState;
+
+    @SuppressWarnings("unused")
     private final DiagramSettings settings;
+
+    @SuppressWarnings("unused")
     private DiagramElement nameDiagramElement;
-    
+
+    private static final long serialVersionUID = 1L;
+
     /**
      * Constructor a new FigBaseNode
      * 
@@ -73,19 +82,11 @@ class FigBaseNode extends FigNode implements DiagramNode {
 //      calcBounds();
         updateEdges();
     }
-    
-    @Override
-    protected void setBoundsImpl(
-            final int x,
-            final int y,
-            final int w,
-            final int h) {
 
-        _x = x;
-        _y = y;
-        _w = w;
-        _h = h;
-        
+    @Override
+    protected void setBoundsImpl(final int x, final int y, final int w, final int h) {
+        this.setBoundsNoEvent(x, y, w, h);
+
         positionChildren();
     }
 
@@ -95,6 +96,7 @@ class FigBaseNode extends FigNode implements DiagramNode {
      * a parent and it will no longer fit that parent then control is
      * delegated to that parent.
      */
+    @Override
     public void calcBounds() {
         if (getGroup() != null) {
             ((FigGroup) getGroup()).calcBounds();
@@ -102,7 +104,8 @@ class FigBaseNode extends FigNode implements DiagramNode {
             final Dimension min = getMinimumSize();
             int maxw = Math.max(getWidth(), min.width);
             int maxh = Math.max(getHeight(), min.height);
-            setBounds(_x, _y, maxw, maxh);
+            setBounds(getX(), getY(), maxw, maxh);
         }
     }
+
 }

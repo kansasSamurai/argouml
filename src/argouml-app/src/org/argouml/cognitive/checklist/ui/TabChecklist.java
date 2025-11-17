@@ -61,6 +61,7 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableColumn;
 
 import org.argouml.application.api.AbstractArgoJPanel;
+import org.argouml.bridge.GefUtil;
 import org.argouml.cognitive.Translator;
 import org.argouml.cognitive.checklist.CheckItem;
 import org.argouml.cognitive.checklist.CheckManager;
@@ -71,14 +72,14 @@ import org.argouml.swingext.UpArrowIcon;
 import org.argouml.ui.LookAndFeelMgr;
 import org.argouml.ui.TabModelTarget;
 import org.argouml.ui.targetmanager.TargetEvent;
-import org.tigris.gef.presentation.Fig;
 
 /**
  * Tab to show the checklist for a certain element.
  */
 public class TabChecklist extends AbstractArgoJPanel
-    implements TabModelTarget, ActionListener, ListSelectionListener,
-            ComponentListener {
+        implements TabModelTarget, ActionListener, ListSelectionListener, ComponentListener {
+
+    private static final long serialVersionUID = 1L;
 
     ////////////////////////////////////////////////////////////////
     // instance variables
@@ -124,27 +125,6 @@ public class TabChecklist extends AbstractArgoJPanel
 	addComponentListener(this);
     }
 
-
-    /**
-     * Converts a selected element to a target that is appropriate for a
-     * checklist.<p>
-     *
-     * The argument can be either
-     * a Fig, if a Figure when something is selected from a diagram
-     * or a model element when an object is selected from the explorer.<p>
-     *
-     * @param t that is an object.
-     * @return target that is always model element.
-     */
-    private Object findTarget(Object t) {
-        if (t instanceof Fig) {
-            Fig f = (Fig) t;
-            t = f.getOwner();
-        }
-        return t;
-    }
-
-
     ////////////////////////////////////////////////////////////////
     // accessors
     /**
@@ -153,7 +133,7 @@ public class TabChecklist extends AbstractArgoJPanel
      * @param t is the target to show the list for.
      */
     public void setTarget(Object t) {
-        target = findTarget(t);
+        target = GefUtil.findTarget(t);
 
         if (target == null) {
             shouldBeEnabled = false;
@@ -199,21 +179,20 @@ public class TabChecklist extends AbstractArgoJPanel
      * @see org.argouml.ui.TabTarget#shouldBeEnabled(java.lang.Object)
      */
     public boolean shouldBeEnabled(Object t) {
-        t = findTarget(t);
-
+        t = GefUtil.findTarget(t);
         if (t == null) {
             shouldBeEnabled = false;
             return shouldBeEnabled;
         }
 
-	shouldBeEnabled = true;
-	Checklist cl = CheckManager.getChecklistFor(t);
-	if (cl == null) {
-	    shouldBeEnabled = false;
-	    return shouldBeEnabled;
-	}
+        shouldBeEnabled = true;
+        Checklist cl = CheckManager.getChecklistFor(t);
+        if (cl == null) {
+            shouldBeEnabled = false;
+            return shouldBeEnabled;
+        }
 
-	return shouldBeEnabled;
+        return shouldBeEnabled;
     }
 
     /**
@@ -304,11 +283,10 @@ public class TabChecklist extends AbstractArgoJPanel
  */
 class TableModelChecklist extends AbstractTableModel
     implements VetoableChangeListener, PropertyChangeListener {
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(TableModelChecklist.class.getName());
+
+    private static final long serialVersionUID = 1L;
+
+    private static final Logger LOG = Logger.getLogger(TableModelChecklist.class.getName());
 
     ////////////////
     // instance varables
@@ -376,14 +354,14 @@ class TableModelChecklist extends AbstractTableModel
     /*
      * @see javax.swing.table.TableModel#getColumnClass(int)
      */
-    public Class getColumnClass(int c) {
-	if (c == 0) {
-	    return Boolean.class;
-	} else if (c == 1) {
-	    return String.class;
-	} else {
-	    return String.class;
-	}
+    public Class<?> getColumnClass(int c) {
+        if (c == 0) {
+            return Boolean.class;
+        } else if (c == 1) {
+            return String.class;
+        } else {
+            return String.class;
+        }
     }
 
     /*
@@ -398,63 +376,61 @@ class TableModelChecklist extends AbstractTableModel
      * @see javax.swing.table.TableModel#getRowCount()
      */
     public int getRowCount() {
-	if (target == null) {
-	    return 0;
-	}
-	Checklist cl = CheckManager.getChecklistFor(target);
-	if (cl == null) {
-	    return 0;
-	}
-	return cl.size();
+        if (target == null) {
+            return 0;
+        }
+        Checklist cl = CheckManager.getChecklistFor(target);
+        if (cl == null) {
+            return 0;
+        }
+        return cl.size();
     }
 
     /*
      * @see javax.swing.table.TableModel#getValueAt(int, int)
      */
     public Object getValueAt(int row, int col) {
-	Checklist cl = CheckManager.getChecklistFor(target);
-	if (cl == null) {
-	    return "no checklist";
-	}
-	CheckItem ci = cl.get(row);
-	if (col == 0) {
-	    ChecklistStatus stat = CheckManager.getStatusFor(target);
-	    return (stat.contains(ci)) ? Boolean.TRUE : Boolean.FALSE;
-	} else if (col == 1) {
-	    return ci.getDescription(target);
-	} else {
-	    return "CL-" + row * 2 + col;
-	}
+        Checklist cl = CheckManager.getChecklistFor(target);
+        if (cl == null) {
+            return "no checklist";
+        }
+        CheckItem ci = cl.get(row);
+        if (col == 0) {
+            ChecklistStatus stat = CheckManager.getStatusFor(target);
+            return (stat.contains(ci)) ? Boolean.TRUE : Boolean.FALSE;
+        } else if (col == 1) {
+            return ci.getDescription(target);
+        } else {
+            return "CL-" + row * 2 + col;
+        }
     }
 
     /*
      * @see javax.swing.table.TableModel#setValueAt(java.lang.Object, int, int)
      */
     @Override
-    public void setValueAt(Object aValue, int rowIndex, int columnIndex)  {
-        LOG.log(Level.FINE,
-                "setting table value {0}, {1}",
-                new Object[]{rowIndex, columnIndex});
-	if (columnIndex != 0) {
-	    return;
-	}
-	if (!(aValue instanceof Boolean)) {
-	    return;
-	}
-	boolean val = ((Boolean) aValue).booleanValue();
-	Checklist cl = CheckManager.getChecklistFor(target);
-	if (cl == null) {
-	    return;
-	}
-	CheckItem ci = cl.get(rowIndex);
-	if (columnIndex == 0) {
-	    ChecklistStatus stat = CheckManager.getStatusFor(target);
-	    if (val) {
-	        stat.add(ci);
-	    } else {
-	        stat.remove(ci);
-	    }
-	}
+    public void setValueAt(Object aValue, int rowIndex, int columnIndex) {
+        LOG.log(Level.FINE, "setting table value {0}, {1}", new Object[] { rowIndex, columnIndex });
+        if (columnIndex != 0) {
+            return;
+        }
+        if (!(aValue instanceof Boolean)) {
+            return;
+        }
+        boolean val = ((Boolean) aValue).booleanValue();
+        Checklist cl = CheckManager.getChecklistFor(target);
+        if (cl == null) {
+            return;
+        }
+        CheckItem ci = cl.get(rowIndex);
+        if (columnIndex == 0) {
+            ChecklistStatus stat = CheckManager.getStatusFor(target);
+            if (val) {
+                stat.add(ci);
+            } else {
+                stat.remove(ci);
+            }
+        }
     }
 
     ////////////////
@@ -479,4 +455,5 @@ class TableModelChecklist extends AbstractTableModel
         fireTableStructureChanged();
         panel.resizeColumns();
     }
+
 }

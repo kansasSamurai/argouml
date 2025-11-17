@@ -15,10 +15,11 @@ package org.argouml.state2.diagram;
 
 public class StateDiagramGraphModel extends org.argouml.uml.diagram.state.StateDiagramGraphModel {
 
-    
+    private static final long serialVersionUID = 1L;
+
     public void setHomeModel(Object ns) {
         super.setHomeModel(ns);
         setMachine(ns);
     }
-    
+
 }

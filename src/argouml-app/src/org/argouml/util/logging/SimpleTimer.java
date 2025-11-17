@@ -81,9 +81,9 @@ public class SimpleTimer {
      *
      * @return an enumeration representing the results
      */
-    public Enumeration result() {
-	mark();
-	return new SimpleTimerEnumeration();
+    public Enumeration<String> result() {
+        mark();
+        return new SimpleTimerEnumeration();
     }
 
     /**
@@ -137,12 +137,12 @@ public class SimpleTimer {
      * @see java.lang.Object#toString()
      */
     public String toString() {
-	StringBuffer sb = new StringBuffer("");
+        StringBuffer sb = new StringBuffer("");
 
-	for (Enumeration e = result(); e.hasMoreElements();) {
-	    sb.append((String) e.nextElement());
-	    sb.append("\n");
-	}
-	return sb.toString();
+        for (Enumeration<String> e = result(); e.hasMoreElements();) {
+            sb.append((String) e.nextElement());
+            sb.append("\n");
+        }
+        return sb.toString();
     }
 }

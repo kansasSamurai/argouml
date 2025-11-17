@@ -50,45 +50,44 @@ import org.argouml.uml.diagram.ui.ArgoFigGroup;
 import org.tigris.gef.presentation.FigLine;
 import org.tigris.gef.presentation.FigRect;
 
-
 /**
  * This fig is the LifeLine of a ClassifierRole.
+ * 
  * @author penyaskito
  */
 class FigLifeLine extends ArgoFigGroup {
 
-    private static final long serialVersionUID = 466925040550356L;
-
     private FigLine lineFig;
     private FigRect rectFig;
-    
+
     private List<FigActivation> activations;
     private List<FigActivation> stackedActivations;
-    
+
     static final int WIDTH = 150;
     static final int HEIGHT = 500;
+
+    private static final long serialVersionUID = 466925040550356L;
 
     FigLifeLine(Object owner, Rectangle bounds, DiagramSettings settings) {
         super(owner, settings);
         initialize(bounds.x, bounds.y);
     }
-    
+
     private void initialize(int x, int y) {
         activations = new LinkedList<FigActivation>();
         stackedActivations = new LinkedList<FigActivation>();
-        
-        rectFig = new FigRect(x, y, WIDTH, HEIGHT); 
+
+        rectFig = new FigRect(x, y, WIDTH, HEIGHT);
         rectFig.setFilled(false);
         rectFig.setLineWidth(0);
-        lineFig = new FigLine(x + WIDTH / 2, y, 
-                x + WIDTH / 2, y + HEIGHT, LINE_COLOR);
+        lineFig = new FigLine(x + WIDTH / 2, y, x + WIDTH / 2, y + HEIGHT, LINE_COLOR);
         lineFig.setDashed(true);
         lineFig.setLineWidth(LINE_WIDTH);
-        
+
         addFig(rectFig);
         addFig(lineFig);
     }
-    
+
     // TODO: Does this still need to be synchronized? If so then explain why.
     synchronized void createActivations(final List<FigMessage> messages) {
         clearActivations();
@@ -335,34 +334,30 @@ class FigLifeLine extends ArgoFigGroup {
     // below will resolve this and the synch can go.
     protected synchronized void setBoundsImpl(int x, int y, int w, int h) {
         final Rectangle oldBounds = getBounds();
-        
+
         rectFig.setBounds(x, y, w, h);
         lineFig.setBounds(x + w / 2, y, w, h);
-        
+
         final int yDiff = oldBounds.y - y;
-    
+
         // we don't recalculate activations, just move them
         for (FigActivation act : activations) {
             // TODO: why do we need to remove then add the Fig?
             removeFig(act);
-            act.setLocation(
-                    lineFig.getX() - FigActivation.DEFAULT_WIDTH / 2,
-                    act.getY() - yDiff);
-            if (activations.size() == 1 
-                    && act.getHeight() == oldBounds.height) {
+            act.setLocation(lineFig.getX() - FigActivation.DEFAULT_WIDTH / 2, act.getY() - yDiff);
+            if (activations.size() == 1 && act.getHeight() == oldBounds.height) {
                 act.setHeight(getHeight());
             }
             addFig(act);
         }
         damage();
-        _x = x;
-        _y = y;
-        _w = w;
-        _h = h;
+
+        this.setBoundsNoEvent(x, y, w, h);
         firePropChange("bounds", oldBounds, getBounds());
     }
-    
+
     public void setLineWidth(int w) {
         lineFig.setLineWidth(w);
     }
+
 }

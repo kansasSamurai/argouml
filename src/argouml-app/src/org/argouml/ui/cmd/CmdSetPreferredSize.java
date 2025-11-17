@@ -59,14 +59,15 @@ import org.tigris.gef.presentation.Fig;
  */
 public class CmdSetPreferredSize extends Cmd {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Default constructor - set minimum size command.
      */
     public CmdSetPreferredSize() {
 //        super(Translator.localize("action.size-to-fit-contents"));
-	super(Translator.localize("action.set-minimum-size"));
+        super(Translator.localize("action.set-minimum-size"));
     }
-
 
     /**
      * Set the fig to be resized.
@@ -84,7 +85,7 @@ public class CmdSetPreferredSize extends Cmd {
      *
      * @param figs the list of figs to resize
      */
-    public void setFigToResize(List figs) {
+    public void setFigToResize(List<?> figs) {
         setArg("figs", figs);
     }
 
@@ -93,6 +94,7 @@ public class CmdSetPreferredSize extends Cmd {
      * Set all the figs in the selection or passed by param "figs" to the
      * size according to the mode of the command.
      */
+    @SuppressWarnings({ "unchecked", "deprecation" })
     public void doIt() {
         Editor ce = Globals.curEditor();
         List<Fig> figs = (List<Fig>) getArg("figs");

@@ -58,62 +58,64 @@ import org.tigris.gef.presentation.FigText;
  */
 public class FigClass extends FigClassifierBox {
 
+    private static final long serialVersionUID = 1L;
+
     /**
-     * Constructor for a {@link FigClass} during file load.<p>
-     *
+     * Constructor for a {@link FigClass} during file load.
+     * <p>
      * Parent {@link org.argouml.uml.diagram.ui.FigNodeModelElement}
      * will have created the main box {@link #getBigPort()} and its
      * name {@link #getNameFig()} and stereotype
      * (@link #getStereotypeFig()}. This constructor
-     * creates a box for the attributes and operations.<p>
-     *
+     * creates a box for the attributes and operations.
+     * <p>
      * The properties of all these graphic elements are adjusted
-     * appropriately. The main boxes are all filled and have
-     * outlines. 
+     * appropriately. The main boxes are all filled and have outlines. 
      * TODO: which is wrong, since the bigPort is filled, too.
      * 
      * @param element model element to be represented by this fig.
      * @param bounds rectangle describing bounds
      * @param settings rendering settings
      */
-    public FigClass(Object element, Rectangle bounds, 
-            DiagramSettings settings) {
+    public FigClass(Object element, Rectangle bounds, DiagramSettings settings) {
         super(element, bounds, settings);
+
         constructFigs(bounds);
     }
 
     private void constructFigs(Rectangle bounds) {
         enableSizeChecking(false);
         setSuppressCalcBounds(true);
-        
+
         addFig(getBigPort());
         addFig(getNameFig());
         /* Stereotype covers NameFig: */
         addFig(getStereotypeFig());
         /* Compartments from top to bottom: */
         createCompartments();
-        
+
         // Make all the parts match the main fig
         setFilled(true);
         setFillColor(FILL_COLOR);
         setLineColor(LINE_COLOR);
         setLineWidth(LINE_WIDTH);
-        
+
         /* Set the drop location in the case of D&D: */
         if (bounds != null) {
             setLocation(bounds.x, bounds.y);
         }
-        
+
         setSuppressCalcBounds(false);
         setBounds(getBounds());
         enableSizeChecking(true);
     }
 
     @Override
+    @SuppressWarnings("unused")
     public Object clone() {
-        FigClass figClone = (FigClass) super.clone();
-        Iterator thisIter = this.getFigs().iterator();
-        Iterator cloneIter = figClone.getFigs().iterator();
+        final FigClass figClone = (FigClass) super.clone();
+        Iterator<?> thisIter = this.getFigs().iterator();
+        Iterator<?> cloneIter = figClone.getFigs().iterator();
         while (thisIter.hasNext()) {
             Fig thisFig = (Fig) thisIter.next();
             Fig cloneFig = (Fig) cloneIter.next();
@@ -135,13 +137,12 @@ public class FigClass extends FigClassifierBox {
      * @param i     get the fig before fig i
      * @return the FigText
      */
-    protected FigText getPreviousVisibleFeature(FigGroup fgVec,
-						FigText ft, int i) {
+    protected FigText getPreviousVisibleFeature(FigGroup fgVec, FigText ft, int i) {
         if (fgVec == null || i < 1) {
             return null;
         }
         FigText ft2 = null;
-        List figs = fgVec.getFigs();
+        List<?> figs = fgVec.getFigs();
         if (i >= figs.size() || !((FigText) figs.get(i)).isVisible()) {
             return null;
         }
@@ -175,7 +176,7 @@ public class FigClass extends FigClassifierBox {
             return null;
         }
         FigText ft2 = null;
-        List v = fgVec.getFigs();
+        List<?> v = fgVec.getFigs();
         if (i >= v.size() || !((FigText) v.get(i)).isVisible()) {
             return null;
         }
@@ -187,7 +188,7 @@ public class FigClass extends FigClassifierBox {
                 } else {
                     fgVec = getCompartment(Model.getMetaTypes().getAttribute());
                 }
-                v = new ArrayList(fgVec.getFigs());
+                v = new ArrayList<>(fgVec.getFigs());
                 i = 1;
             }
             ft2 = (FigText) v.get(i);
@@ -224,5 +225,5 @@ public class FigClass extends FigClassifierBox {
         calcBounds();
         setBounds(getBounds());
     }
-    
+
 }

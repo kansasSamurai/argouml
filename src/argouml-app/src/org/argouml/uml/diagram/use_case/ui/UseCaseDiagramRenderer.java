@@ -88,31 +88,26 @@ import org.tigris.gef.presentation.FigNode;
  */
 public class UseCaseDiagramRenderer extends UmlDiagramRenderer {
 
-    static final long serialVersionUID = 2217410137377934879L;
+    private static final long serialVersionUID = 1L;
+
+    private static final Logger LOG = Logger.getLogger(UseCaseDiagramRenderer.class.getName());
 
     /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(UseCaseDiagramRenderer.class.getName());
-
-
-    /**
-     * Return a Fig that can be used to represent the given node.<p>
+     * Return a Fig that can be used to represent the given node.
+     * <p>
      *
-     * @param gm    The graph model for which we are rendering.
+     * @param gm              The graph model for which we are rendering.
      *
-     * @param lay   The layer in the graph on which we want this figure.
+     * @param lay             The layer in the graph on which we want this figure.
      *
-     * @param node  The node to be rendered (an model element object)
+     * @param node            The node to be rendered (an model element object)
      *
      * @param styleAttributes an optional map of attributes to style the fig
      *
-     * @return      The fig to be used, or <code>null</code> if we can't create
-     *              one.
+     * @return The fig to be used, or <code>null</code> if we can't create one.
      */
-    public FigNode getFigNodeFor(GraphModel gm, Layer lay, Object node,
-            Map styleAttributes) {
+    @SuppressWarnings("rawtypes")
+    public FigNode getFigNodeFor(GraphModel gm, Layer lay, Object node, Map styleAttributes) {
 
         FigNodeModelElement figNode = null;
 
@@ -141,11 +136,11 @@ public class UseCaseDiagramRenderer extends UmlDiagramRenderer {
 
 
     /**
-     * Return a Fig that can be used to represent the given edge.<p>
-     *
-     * Generally the same code as for the ClassDiagram, since it's very
-     * related to it. Deal with each of the edge types in turn.<p>
-     *
+     * Return a Fig that can be used to represent the given edge.
+     * <p>
+     * Generally the same code as for the ClassDiagram, since it is very
+     * related to it. Deal with each of the edge types in turn.
+     * <p>
      * @param gm    The graph model for which we are rendering.
      *
      * @param lay   The layer in the graph on which we want this figure.
@@ -154,15 +149,15 @@ public class UseCaseDiagramRenderer extends UmlDiagramRenderer {
      *
      * @param styleAttributes an optional map of attributes to style the fig
      *
-     * @return      The fig to be used, or <code>null</code> if we can't create
-     *              one.
+     * @return The fig to be used, or <code>null</code> if we can't create one.
      *
      * @see org.tigris.gef.graph.GraphEdgeRenderer#getFigEdgeFor(
      *         org.tigris.gef.graph.GraphModel, org.tigris.gef.base.Layer,
      *         java.lang.Object, java.util.Map)
      */
-    public FigEdge getFigEdgeFor(GraphModel gm, Layer lay, Object edge,
-            Map styleAttributes) {
+    @Override
+    @SuppressWarnings("rawtypes")
+    public FigEdge getFigEdgeFor(GraphModel gm, Layer lay, Object edge, Map styleAttributes) {
 
         LOG.log(Level.FINE, "making figedge for {0}", edge);
 
@@ -174,29 +169,26 @@ public class UseCaseDiagramRenderer extends UmlDiagramRenderer {
         ArgoDiagram diag = (ArgoDiagram) ((LayerPerspective) lay).getDiagram();
         DiagramSettings settings = diag.getDiagramSettings();
 
-        FigEdge newEdge = null;
+        FigEdge newFigEdge = null;
 
         if (Model.getFacade().isAAssociation(edge)) {
-            final Object[] associationEnds =
-                Model.getFacade().getConnections(edge).toArray();
-            newEdge = new FigAssociation(
+            final Object[] associationEnds = Model.getFacade().getConnections(edge).toArray();
+            newFigEdge = new FigAssociation(
                     new DiagramEdgeSettings(
                             edge,
                             associationEnds[0],
                             associationEnds[1]),
                             settings);
-            final FigNode sourceFig =
-                getFigNodeForAssociationEnd(diag, associationEnds[0]);
-            final FigNode destFig =
-                getFigNodeForAssociationEnd(diag, associationEnds[1]);
-            newEdge.setSourceFigNode(sourceFig);
-            newEdge.setSourcePortFig(sourceFig);
-            newEdge.setDestFigNode(destFig);
-            newEdge.setDestPortFig(destFig);
+            final FigNode sourceFig = getFigNodeForAssociationEnd(diag, associationEnds[0]);
+            final FigNode destFig = getFigNodeForAssociationEnd(diag, associationEnds[1]);
+            newFigEdge.setSourceFigNode(sourceFig);
+            newFigEdge.setSourcePortFig(sourceFig);
+            newFigEdge.setDestFigNode(destFig);
+            newFigEdge.setDestPortFig(destFig);
         } else if (Model.getFacade().isAGeneralization(edge)) {
-            newEdge = new FigGeneralization(edge, settings);
+            newFigEdge = new FigGeneralization(edge, settings);
         } else if (Model.getFacade().isAExtend(edge)) {
-            newEdge = new FigExtend(edge, settings);
+            newFigEdge = new FigExtend(edge, settings);
 
             // The nodes at the two ends
             Object base = Model.getFacade().getBase(edge);
@@ -208,14 +200,14 @@ public class UseCaseDiagramRenderer extends UmlDiagramRenderer {
 
             // Link the new extend relationship in to the ends. Remember we
             // draw from the extension use case to the base use case.
-            newEdge.setSourcePortFig(extensionFN);
-            newEdge.setSourceFigNode(extensionFN);
+            newFigEdge.setSourcePortFig(extensionFN);
+            newFigEdge.setSourceFigNode(extensionFN);
 
-            newEdge.setDestPortFig(baseFN);
-            newEdge.setDestFigNode(baseFN);
+            newFigEdge.setDestPortFig(baseFN);
+            newFigEdge.setDestFigNode(baseFN);
 
         } else if (Model.getFacade().isAInclude(edge)) {
-            newEdge = new FigInclude(edge, settings);
+            newFigEdge = new FigInclude(edge, settings);
 
             Object base = Model.getFacade().getBase(edge);
             Object addition = Model.getFacade().getAddition(edge);
@@ -225,13 +217,13 @@ public class UseCaseDiagramRenderer extends UmlDiagramRenderer {
             FigNode additionFN = (FigNode) lay.presentationFor(addition);
 
             // Link the new include relationship in to the ends
-            newEdge.setSourcePortFig(baseFN);
-            newEdge.setSourceFigNode(baseFN);
+            newFigEdge.setSourcePortFig(baseFN);
+            newFigEdge.setSourceFigNode(baseFN);
 
-            newEdge.setDestPortFig(additionFN);
-            newEdge.setDestFigNode(additionFN);
+            newFigEdge.setDestPortFig(additionFN);
+            newFigEdge.setDestFigNode(additionFN);
         } else if (Model.getFacade().isADependency(edge)) {
-            newEdge = new FigDependency(edge, settings);
+            newFigEdge = new FigDependency(edge, settings);
 
             // Where there is more than one supplier or client, take the first
             // element in each case. There really ought to be a check that
@@ -247,18 +239,18 @@ public class UseCaseDiagramRenderer extends UmlDiagramRenderer {
             FigNode clientFN = (FigNode) lay.presentationFor(client);
 
             // Link the new dependency in to the ends
-            newEdge.setSourcePortFig(clientFN);
-            newEdge.setSourceFigNode(clientFN);
+            newFigEdge.setSourcePortFig(clientFN);
+            newFigEdge.setSourceFigNode(clientFN);
 
-            newEdge.setDestPortFig(supplierFN);
-            newEdge.setDestFigNode(supplierFN);
+            newFigEdge.setDestPortFig(supplierFN);
+            newFigEdge.setDestFigNode(supplierFN);
 
         } else if (edge instanceof CommentEdge) {
-            newEdge = new FigEdgeNote(edge, settings);
+            newFigEdge = new FigEdgeNote(edge, settings);
         }
 
-        addEdge(lay, newEdge, edge);
-        return newEdge;
+        addEdge(lay, newFigEdge, edge);
+        return newFigEdge;
     }
 
 }

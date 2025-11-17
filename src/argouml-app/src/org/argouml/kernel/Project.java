@@ -47,6 +47,7 @@ import java.util.Map;
 
 import org.argouml.model.Defaults;
 import org.argouml.uml.diagram.ArgoDiagram;
+//import org.tigris.gef.presentation.Fig;
 import org.tigris.gef.presentation.Fig;
 
 /**
@@ -256,31 +257,31 @@ public interface Project {
      *
      * @return A List of all user defined models.
      */
-    public List getUserDefinedModelList();
+    public List<?> getUserDefinedModelList();
 
     /**
-     * Returns all top level Packages (e.g. Models), including the profile
-     * packages. 
+     * Returns all top level Packages (e.g. Models), including the profile packages. 
      * <p>
      * <em>WARNING:</em> The models returned by this method are <em>not</em>
      * ordered.  Any code which makes the assumption that the user model is
      * first (or any other ordering assumption) is broken!
-     * <p><em>NOTE:</em> Since user defined models and profiles are
+     * <p>
+     * <em>NOTE:</em> Since user defined models and profiles are
      * handled quite differently, you normally want to use
      * {@link #getUserDefinedModelList()} instead of this method.
      * 
      * @return A Collection containing all models.
      */
-    public Collection getModels();
+    public Collection<?> getModels();
 
     /**
-     * Return the model.<p>
-     *
+     * Return the model.
+     * <p>
      * If there isn't exactly one model, <code>null</code> is returned.
      *
      * @return the model.
-     * @deprecated for 0.25.4 by tfmorris.  Use 
-     * {@link #getUserDefinedModelList()} or {@link #getModels()}.
+     * @deprecated for 0.25.4 by tfmorris.  
+     * Use {@link #getUserDefinedModelList()} or {@link #getModels()}.
      */
     @Deprecated
     public Object getModel();
@@ -354,7 +355,7 @@ public interface Project {
      * @param obj the given UML object
      * @return List the list of figs
      */
-    public Collection findAllPresentationsFor(Object obj);
+    public Collection<?> findAllPresentationsFor(Object obj);
 
     /**
      * Finds a classifier with a certain name.<p>
@@ -519,14 +520,14 @@ public interface Project {
      * 
      * @return Collection of top level ModelElements
      */
-    public Collection getRoots();
+    public Collection<?> getRoots();
 
     /**
      * Set the top level ModelElements for this project.
      * 
      * @param elements Collection of top level ModelElements
      */
-    public void setRoots(final Collection elements);
+    public void setRoots(final Collection<?> elements);
 
     /**
      * Updates the top level ModelElements for all projects. In UML2, each

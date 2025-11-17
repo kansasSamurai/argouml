@@ -53,25 +53,28 @@ import org.argouml.model.DeleteInstanceEvent;
 import org.argouml.model.Model;
 import org.argouml.uml.CommentEdge;
 import org.argouml.uml.diagram.UMLMutableGraphSupport;
+import org.tigris.gef.graph.GraphEdge;
+import org.tigris.gef.graph.presentation.NetNode;
+import org.tigris.gef.graph.presentation.NetPort;
 
 /**
  * This class defines a bridge between the UML meta-model
- * representation of the design and the GraphModel interface used by
- * GEF.  This class handles only UML Collaboration Diagrams.
+ * representation of the design and the GraphModel interface used by GEF.
+ * <p>
+ * This class handles only UML Collaboration Diagrams.
  */
+@SuppressWarnings({ "unchecked", "rawtypes" })
 public class CollabDiagramGraphModel extends UMLMutableGraphSupport
     implements PropertyChangeListener, VetoableChangeListener {
+
+    private static final Logger LOG = Logger.getLogger(CollabDiagramGraphModel.class.getName());
+
+    private static final long serialVersionUID = -4895696235473642985L;
 
     /**
      * The interaction that is shown on the communication diagram.
      */
     private Object interaction;
-
-    /**
-     * Logger.
-     */
-    private static final Logger LOG =
-        Logger.getLogger(CollabDiagramGraphModel.class.getName());
 
     /**
      * @param collaboration the collaboration to be set for this diagram
@@ -118,13 +121,32 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      *
      * @see org.tigris.gef.graph.GraphModel#getPorts(java.lang.Object)
      */
-    public List getPorts(Object nodeOrEdge) {
-	if (Model.getFacade().isAClassifierRole(nodeOrEdge)) {
-	    List result = new ArrayList();
-	    result.add(nodeOrEdge);
-	    return result;
-	}
-	return Collections.EMPTY_LIST;
+    @Override
+    public List<NetPort> getPorts(Object nodeOrEdge) {
+        if (Model.getFacade().isAClassifierRole(nodeOrEdge)) {
+            List<NetPort> result = new ArrayList<>();
+            result.add((NetPort) nodeOrEdge);
+            return result;
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<NetPort> getNodePorts(NetNode node) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public List<NetPort> getEdgePorts(GraphEdge nodeOrEdge) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public void changeConnectedNode(NetNode newNode, NetNode oldNode, GraphEdge edge, boolean isSource) {
+        // TODO Auto-generated method stub
+        
     }
 
     /*
@@ -132,8 +154,9 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      *
      * @see org.tigris.gef.graph.BaseGraphModel#getOwner(java.lang.Object)
      */
-    public Object getOwner(Object port) {
-	return port;
+    @Override
+    public NetNode getOwner(NetPort port) {
+        return port.getParentNode(); // 0.14 need to test this because it used to return the port object itself
     }
 
     /*
@@ -141,20 +164,21 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      *
      * @see org.tigris.gef.graph.GraphModel#getInEdges(java.lang.Object)
      */
-    public List getInEdges(Object port) {
+    @Override
+    public List<GraphEdge> getInEdges(NetPort port) {
 
-	if (Model.getFacade().isAClassifierRole(port)) {
-	    Object cr = port;
-	    Collection ends = Model.getFacade().getAssociationEnds(cr);
-	    if (ends == null) {
-                return Collections.EMPTY_LIST;
+        if (Model.getFacade().isAClassifierRole(port)) {
+            Object cr = port;
+            Collection<GraphEdge> ends = Model.getFacade().getAssociationEnds(cr);
+            if (ends == null) {
+                return Collections.emptyList();
             }
-	    List result = new ArrayList();
-	    for (Object end : ends) {
-		result.add(Model.getFacade().getAssociation(end));
-	    }
-	}
-	return Collections.EMPTY_LIST;
+            List<GraphEdge> result = new ArrayList<>();
+            for (Object end : ends) {
+                result.add((GraphEdge) Model.getFacade().getAssociation(end));
+            }
+        }
+        return Collections.emptyList();
     }
 
     /*
@@ -162,8 +186,9 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      *
      * @see org.tigris.gef.graph.GraphModel#getOutEdges(java.lang.Object)
      */
-    public List getOutEdges(Object port) {
-	return Collections.EMPTY_LIST; // TODO:?
+    @Override
+    public List<GraphEdge> getOutEdges(NetPort port) {
+        return Collections.emptyList();
     }
 
     ////////////////////////////////////////////////////////////////
@@ -175,22 +200,21 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      * @see org.tigris.gef.graph.MutableGraphModel#canAddNode(java.lang.Object)
      */
     @Override
-    public boolean canAddNode(Object node) {
+    public boolean canAddNode(NetNode node) {
         if (node == null) {
             return false;
         }
-        if (Model.getFacade().isAAssociation(node)
-                && !Model.getFacade().isANaryAssociation(node)) {
+        if (Model.getFacade().isAAssociation(node) && !Model.getFacade().isANaryAssociation(node)) {
             // A binary association is not a node so reject.
             return false;
         }
 
-	if (containsNode(node)) {
+        if (containsNode(node)) {
             return false;
         }
-	return (Model.getFacade().isAClassifierRole(node)
-            || Model.getFacade().isAMessage(node)
-            || Model.getFacade().isAComment(node));
+        return (Model.getFacade().isAClassifierRole(node)
+                || Model.getFacade().isAMessage(node)
+                || Model.getFacade().isAComment(node));
     }
 
     /*
@@ -199,14 +223,14 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      * @see org.tigris.gef.graph.MutableGraphModel#canAddEdge(java.lang.Object)
      */
     @Override
-    public boolean canAddEdge(Object edge)  {
+    public boolean canAddEdge(GraphEdge edge)  {
 	if (edge == null) {
             return false;
         }
-	if (containsEdge(edge)) {
+        if (containsEdge(edge)) {
             return false;
         }
-	Object end0 = null;
+        Object end0 = null;
         Object end1 = null;
         if (Model.getFacade().isAConnector(edge)) {
             Collection conns = Model.getFacade().getConnections(edge);
@@ -222,36 +246,35 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
             end0 = Model.getFacade().getLifeline(associationEndRole0);
             end1 = Model.getFacade().getLifeline(associationEndRole1);
         } else if (Model.getFacade().isAAssociationRole(edge)) {
-	    Collection conns = Model.getFacade().getConnections(edge);
+            Collection conns = Model.getFacade().getConnections(edge);
             Iterator iter = conns.iterator();
-	    if (conns.size() < 2) {
+            if (conns.size() < 2) {
                 return false;
             }
-	    Object associationEndRole0 = iter.next();
-	    Object associationEndRole1 = iter.next();
-	    if (associationEndRole0 == null || associationEndRole1 == null) {
-	        return false;
-	    }
-	    end0 = Model.getFacade().getType(associationEndRole0);
-	    end1 = Model.getFacade().getType(associationEndRole1);
-	} else if (Model.getFacade().isAGeneralization(edge)) {
-	    Object gen = /*(MGeneralization)*/ edge;
-	    end0 = Model.getFacade().getGeneral(gen);
-	    end1 = Model.getFacade().getSpecific(gen);
-	} else if (Model.getFacade().isADependency(edge)) {
-	    Collection clients = Model.getFacade().getClients(edge);
-	    Collection suppliers = Model.getFacade().getSuppliers(edge);
-	    if (clients == null || clients.isEmpty()
-	            || suppliers == null || suppliers.isEmpty()) {
+            Object associationEndRole0 = iter.next();
+            Object associationEndRole1 = iter.next();
+            if (associationEndRole0 == null || associationEndRole1 == null) {
                 return false;
             }
-	    end0 = clients.iterator().next();
-	    end1 = suppliers.iterator().next();
-	} else if (edge instanceof CommentEdge) {
-	    end0 = ((CommentEdge) edge).getSource();
-	    end1 = ((CommentEdge) edge).getDestination();
-	} else {
-	    return false;
+            end0 = Model.getFacade().getType(associationEndRole0);
+            end1 = Model.getFacade().getType(associationEndRole1);
+        } else if (Model.getFacade().isAGeneralization(edge)) {
+            Object gen = /* (MGeneralization) */ edge;
+            end0 = Model.getFacade().getGeneral(gen);
+            end1 = Model.getFacade().getSpecific(gen);
+        } else if (Model.getFacade().isADependency(edge)) {
+            Collection clients = Model.getFacade().getClients(edge);
+            Collection suppliers = Model.getFacade().getSuppliers(edge);
+            if (clients == null || clients.isEmpty() || suppliers == null || suppliers.isEmpty()) {
+                return false;
+            }
+            end0 = clients.iterator().next();
+            end1 = suppliers.iterator().next();
+        } else if (edge instanceof CommentEdge) {
+            end0 = ((CommentEdge) edge).getSource();
+            end1 = ((CommentEdge) edge).getDestination();
+        } else {
+            return false;
         }
 
         // Both ends must be defined and nodes that are on the graph already.
@@ -260,22 +283,19 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
             return false;
         }
 
-        if (!containsNode(end0)
-                && !containsEdge(end0)) {
-            LOG.log(Level.SEVERE, "Edge rejected. Its source end is attached to " + end0
-                    + " but this is not in the graph model");
+        if (!containsNode((NetNode) end0) && !containsEdge((GraphEdge) end0)) {
+            LOG.log(Level.SEVERE,
+                    "Edge rejected. Its source end is attached to " + end0 + " but this is not in the graph model");
             return false;
         }
-        if (!containsNode(end1)
-                && !containsEdge(end1)) {
-            LOG.log(Level.SEVERE, "Edge rejected. Its destination end is attached to "
-                    + end1 + " but this is not in the graph model");
+        if (!containsNode((NetNode) end1) && !containsEdge((GraphEdge) end1)) {
+            LOG.log(Level.SEVERE, "Edge rejected. Its destination end is attached to " + end1
+                    + " but this is not in the graph model");
             return false;
         }
 
         return true;
     }
-
 
     /*
      * Add the given node to the graph, if valid.
@@ -283,19 +303,19 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      * @see org.tigris.gef.graph.MutableGraphModel#addNode(java.lang.Object)
      */
     @Override
-    public void addNode(Object node) {
-  LOG.log(Level.FINE, "adding MClassifierRole node!!");
-	if (!canAddNode(node)) {
+    public void addNode(NetNode node) {
+        LOG.log(Level.FINE, "adding MClassifierRole node!!");
+        if (!canAddNode(node)) {
             return;
         }
-	getNodes().add(node);
-	// TODO: assumes public, user pref for default visibility?
-	if (Model.getFacade().isAClassifier(node)) {
-	    Model.getCoreHelper().addOwnedElement(getHomeModel(), node);
-	    // ((MClassifier)node).setNamespace(_collab.getNamespace());
-	}
+        getNodes().add(node);
+        // TODO: assumes public, user pref for default visibility?
+        if (Model.getFacade().isAClassifier(node)) {
+            Model.getCoreHelper().addOwnedElement(getHomeModel(), node);
+            // ((MClassifier)node).setNamespace(_collab.getNamespace());
+        }
 
-	fireNodeAdded(node);
+        fireNodeAdded(node);
     }
 
     /*
@@ -304,7 +324,7 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      * @see org.tigris.gef.graph.MutableGraphModel#addEdge(java.lang.Object)
      */
     @Override
-    public void addEdge(Object edge) {
+    public void addEdge(GraphEdge edge) {
         LOG.log(Level.FINE, "adding class edge!!!!!!");
         if (!canAddEdge(edge)) {
             return;
@@ -322,47 +342,44 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      * @see org.tigris.gef.graph.MutableGraphModel#addNodeRelatedEdges(java.lang.Object)
      */
     @Override
-    public void addNodeRelatedEdges(Object node) {
+    public void addNodeRelatedEdges(NetNode node) {
         super.addNodeRelatedEdges(node);
 
-	if (Model.getFacade().isAClassifier(node)) {
-	    Collection ends = Model.getFacade().getAssociationEnds(node);
-	    for (Object end : ends) {
-		if (canAddEdge(Model.getFacade().getAssociation(end))) {
-                    addEdge(Model.getFacade().getAssociation(end));
+        if (Model.getFacade().isAClassifier(node)) {
+            Collection ends = Model.getFacade().getAssociationEnds(node);
+            for (Object end : ends) {
+                if (canAddEdge((GraphEdge) Model.getFacade().getAssociation(end))) {
+                    addEdge((GraphEdge) Model.getFacade().getAssociation(end));
                 }
-	    }
-	}
-	if (Model.getFacade().isAGeneralizableElement(node)) {
-	    Collection generalizations =
-	        Model.getFacade().getGeneralizations(node);
-	    for (Object generalization : generalizations) {
-		if (canAddEdge(generalization)) {
-		    addEdge(generalization);
-		    return;
-		}
-	    }
-	    Collection specializations = Model.getFacade().getSpecializations(node);
-	    for (Object specialization : specializations) {
-		if (canAddEdge(specialization)) {
-		    addEdge(specialization);
-		    return;
-		}
-	    }
-	}
-	if (Model.getFacade().isAModelElement(node)) {
-	    Collection dependencies =
-		new ArrayList(Model.getFacade().getClientDependencies(node));
-	    dependencies.addAll(Model.getFacade().getSupplierDependencies(node));
-	    for (Object dependency : dependencies) {
-		if (canAddEdge(dependency)) {
-		    addEdge(dependency);
-		    return;
-		}
-	    }
-	}
+            }
+        }
+        if (Model.getFacade().isAGeneralizableElement(node)) {
+            Collection generalizations = Model.getFacade().getGeneralizations(node);
+            for (Object generalization : generalizations) {
+                if (canAddEdge((GraphEdge) generalization)) {
+                    addEdge((GraphEdge) generalization);
+                    return;
+                }
+            }
+            Collection specializations = Model.getFacade().getSpecializations(node);
+            for (Object specialization : specializations) {
+                if (canAddEdge((GraphEdge) specialization)) {
+                    addEdge((GraphEdge) specialization);
+                    return;
+                }
+            }
+        }
+        if (Model.getFacade().isAModelElement(node)) {
+            Collection dependencies = new ArrayList(Model.getFacade().getClientDependencies(node));
+            dependencies.addAll(Model.getFacade().getSupplierDependencies(node));
+            for (Object dependency : dependencies) {
+                if (canAddEdge((GraphEdge) dependency)) {
+                    addEdge((GraphEdge) dependency);
+                    return;
+                }
+            }
+        }
     }
-
 
     /*
      * Return true if the two given ports can be connected by a
@@ -372,12 +389,12 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      * java.lang.Object)
      */
     @Override
-    public boolean canConnect(Object fromP, Object toP) {
-	if ((Model.getFacade().isAClassifierRole(fromP))
-	    && (Model.getFacade().isAClassifierRole(toP))) {
+    public boolean canConnect(NetPort fromP, NetPort toP) {
+        if ((Model.getFacade().isAClassifierRole(fromP)) 
+                && (Model.getFacade().isAClassifierRole(toP))) {
             return true;
         }
-	return false;
+        return false;
     }
 
     ////////////////////////////////////////////////////////////////
@@ -387,30 +404,29 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
      * @see java.beans.VetoableChangeListener#vetoableChange(java.beans.PropertyChangeEvent)
      */
     public void vetoableChange(PropertyChangeEvent pce) {
-	//throws PropertyVetoException
 
-	if ("ownedElement".equals(pce.getPropertyName())) {
-	    List oldOwned = (List) pce.getOldValue();
-	    Object eo = /*(MElementImport)*/ pce.getNewValue();
-	    Object me = Model.getFacade().getModelElement(eo);
-	    if (oldOwned.contains(eo)) {
+    if ("ownedElement".equals(pce.getPropertyName())) {
+        List oldOwned = (List) pce.getOldValue();
+        Object eo = /* (MElementImport) */ pce.getNewValue();
+        Object me = Model.getFacade().getModelElement(eo);
+        if (oldOwned.contains(eo)) {
 
-    LOG.log(Level.FINE, "model removed {0}", me);
+            LOG.log(Level.FINE, "model removed {0}", me);
 
-		if (Model.getFacade().isAClassifier(me)) {
-                    removeNode(me);
-                }
-		if (Model.getFacade().isAMessage(me)) {
-                    removeNode(me);
-                }
-		if (Model.getFacade().isAAssociation(me)) {
-                    removeEdge(me);
-                }
-	    } else {
-    LOG.log(Level.FINE, "model added {0}", me);
-	    }
-	}
+            if (Model.getFacade().isAClassifier(me)) {
+                removeNode((NetNode) me);
+            }
+            if (Model.getFacade().isAMessage(me)) {
+                removeNode((NetNode) me);
+            }
+            if (Model.getFacade().isAAssociation(me)) {
+                removeEdge((GraphEdge) me);
+            }
+        } else {
+            LOG.log(Level.FINE, "model added {0}", me);
+        }
     }
+}
 
     /**
      * In UML1.4 the sequence diagram is owned by a collaboration.
@@ -439,8 +455,4 @@ public class CollabDiagramGraphModel extends UMLMutableGraphSupport
         }
     }
 
-    /**
-     * The UID.
-     */
-    private static final long serialVersionUID = -4895696235473642985L;
 } /* end class CollabDiagramGraphModel */

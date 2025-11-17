@@ -71,18 +71,19 @@ import org.tigris.gef.base.ModeCreatePolyEdge;
 import org.tigris.gef.presentation.FigNode;
 
 /**
- * The base class of the use case diagram.<p>
- *
+ * The base class of the use case diagram.
+ * <p>
  * Defines the toolbar, provides for its initialization and provides
- * constructors for a top level diagram and one within a defined
- * namespace.<p>
- *
+ * constructors for a top level diagram and one within a defined namespace.
+ * <p>
  * A use case diagram has as owner either a package or a classifier.
  */
-public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
+public class UMLUseCaseDiagram extends UMLDiagram 
+    implements UseCaseDiagram {
 
-    private static final Logger LOG =
-        Logger.getLogger(UMLUseCaseDiagram.class.getName());
+    private static final Logger LOG = Logger.getLogger(UMLUseCaseDiagram.class.getName());
+
+    private static final long serialVersionUID = 1L;
 
     // Actions specific to the use case diagram toolbar
 
@@ -97,8 +98,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
     private Action actionUseCase;
 
     /**
-     * Tool to create an association between UML artifacts using a
-     * polyedge.<p>
+     * Tool to create an association between UML artifacts using a polyedge.<p>
      */
     private Action actionAssociation;
     private Action actionAggregation;
@@ -108,42 +108,39 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
     private Action actionUniComposition;
 
     /**
-     * Tool to create a generalization between UML artifacts using a
-     * polyedge.<p>
+     * Tool to create a generalization between UML artifacts using a polyedge.<p>
      */
     private Action actionGeneralize;
 
     /**
-     * Tool to create an extend relationship between UML use cases
-     * using a polyedge.<p>
+     * Tool to create an extend relationship between UML use cases using a polyedge.<p>
      */
     private Action actionExtend;
 
     /**
-     * Tool to create an include relationship between UML use cases
-     * using a polyedge.<p>
+     * Tool to create an include relationship between UML use cases using a polyedge.<p>
      */
     private Action actionInclude;
 
     /**
-     * Tool to create a dependency between UML artifacts using a
-     * polyedge.<p>
+     * Tool to create a dependency between UML artifacts using a polyedge.<p>
      */
     private Action actionDependency;
 
     private Action actionExtensionPoint;
 
     /**
-     * Construct a new use case diagram with no defined namespace.<p>
-     *
+     * Construct a new use case diagram with no defined namespace.
+     * <p>
      * Note we must never call this directly, since defining the
-     * namespace is what makes everything work. However GEF will call
-     * it directly when loading a new diagram, so it must remain
-     * public.<p>
-     *
+     * namespace is what makes everything work. 
+     * However, GEF will call it directly when loading a new diagram, 
+     * so it must remain public.
+     * <p>
      * A unique name is constructed by using the serial index.
-     * We allow for the possibility
-     * that setting this may fail, in which case no name is set.<p>
+     * We allow for the possibility that setting this may fail, 
+     * in which case no name is set.
+     * <p>
      * @deprecated ony for use by PGML parser.
      */
     @Deprecated
@@ -151,18 +148,18 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         super(new UseCaseDiagramGraphModel());
         try {
             setName(getNewDiagramName());
-        } catch (PropertyVetoException pve) { }
+        } catch (PropertyVetoException pve) {
+        }
     }
 
     /**
-     * Construct a new use case diagram with in a defined namespace.<p>
-     *
+     * Construct a new use case diagram within a defined namespace.
+     * <p>
      * Invokes the generic constructor {@link #UMLUseCaseDiagram()},
-     * then intialises the namespace (which initializes all the
-     * graphics).<p>
-     *
-     * This is the constructor which should always be used.<p>
-     *
+     * then intialises the namespace (which initializes all the graphics).
+     * <p>
+     * This is the constructor which should always be used.
+     * <p>
      * @param m  the desired namespace for this diagram.
      */
     public UMLUseCaseDiagram(Object m) {
@@ -181,54 +178,53 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
      */
     public UMLUseCaseDiagram(String name, Object namespace) {
         this(namespace);
-        if (!Model.getFacade().isANamespace(namespace)) {
-            throw new IllegalArgumentException();
-        }
+
+        // Leaving via comment but this duplicates check in other constructor
+//        if (!Model.getFacade().isANamespace(namespace)) {
+//            throw new IllegalArgumentException();
+//        }
         try {
             setName(name);
         } catch (PropertyVetoException v) { }
     }
 
     /**
-     * Perform a number of important initializations of a <em>Use Case
-     * Diagram</em>.<p>
-     *
+     * Perform important initializations of a <em>Use Case Diagram</em>.
+     * <p>
      * Creates a new graph model for the diagram, settings its
-     * namespace to that supplied.<p>
-     *
+     * namespace to that supplied.
+     * <p>
      * Changed <em>lay</em> from <em>LayerPerspective</em> to
      * <em>LayerPerspectiveMutable</em>. This class is a child of
      * <em>LayerPerspective</em> and was implemented to correct some
      * difficulties in changing the model. <em>lay</em> is used mainly
      * in <em>LayerManager</em>(GEF) to control the adding, changing
      * and deleting of items in a layer of the diagram.<p>
-     *
+     * <p>
      * Set a renderer suitable for the use case diagram.<p>
-     *
+     * <p>
      * <em>Note</em>. This is declared as public. Not clear that other
      * classes should be allowed to invoke this method.<p>
-     *
-     * @param handle Namespace to be used for this diagram.
+     * <p>
+     * @param ns Namespace to be used for this diagram.
      *
      * @author   psager@tigris.org  Jan 24, 2002
      */
     @Override
-    public void setNamespace(Object handle) {
-        if (!Model.getFacade().isANamespace(handle)) {
-            LOG.log(Level.SEVERE,
-                "Illegal argument. Object " + handle + " is not a namespace");
-            throw new IllegalArgumentException(
-                "Illegal argument. Object " + handle + " is not a namespace");
+    public void setNamespace(Object ns) {
+        if (!Model.getFacade().isANamespace(ns)) {
+            final String error = "Illegal argument. Object " + ns + " is not a namespace";
+            LOG.log(Level.SEVERE, error);
+            throw new IllegalArgumentException(error);
         }
-        Object m = handle;
-        super.setNamespace(m);
 
-        UseCaseDiagramGraphModel gm =
-            (UseCaseDiagramGraphModel) getGraphModel();
-        gm.setHomeModel(m);
-        LayerPerspective lay =
-            new LayerPerspectiveMutable(Model.getFacade().getName(m), gm);
+        super.setNamespace(ns);
+
+        final UseCaseDiagramGraphModel gm = (UseCaseDiagramGraphModel) getGraphModel();
+        gm.setHomeModel(ns);
+
         UseCaseDiagramRenderer rend = new UseCaseDiagramRenderer();
+        LayerPerspective lay = new LayerPerspectiveMutable(Model.getFacade().getName(ns), gm);
         lay.setGraphNodeRenderer(rend);
         lay.setGraphEdgeRenderer(rend);
         setLayer(lay);
@@ -241,27 +237,26 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
      * @see org.argouml.uml.diagram.ui.UMLDiagram#getUmlActions()
      */
     protected Object[] getUmlActions() {
-        Object[] actions =
-        {
+        Object[] actions = {
             getActionActor(),
             getActionUseCase(),
-	    null,
-	    getAssociationActions(),
-	    getActionDependency(),
-	    getActionGeneralize(),
-	    getActionExtend(),
-	    getActionInclude(),
-	    null,
-	    getActionExtensionPoint(),
-	};
+            null,
+            getAssociationActions(),
+            getActionDependency(),
+            getActionGeneralize(),
+            getActionExtend(),
+            getActionInclude(),
+            null,
+            getActionExtensionPoint(),
+        };
         return actions;
     }
 
     private Object[] getAssociationActions() {
         Object[][] actions = {
-	    {getActionAssociation(), getActionUniAssociation() },
-	    {getActionAggregation(), getActionUniAggregation() },
-	    {getActionComposition(), getActionUniComposition() },
+            {getActionAssociation(), getActionUniAssociation() },
+            {getActionAggregation(), getActionUniAggregation() },
+            {getActionComposition(), getActionUniComposition() },
         };
         ToolBarUtility.manageDefault(actions, "diagram.usecase.association");
         return actions;
@@ -284,6 +279,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionActor;
     }
+
     /**
      * @return Returns the actionAggregation.
      */
@@ -297,6 +293,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionAggregation;
     }
+
     /**
      * @return Returns the actionAssociation.
      */
@@ -310,6 +307,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionAssociation;
     }
+
     /**
      * @return Returns the actionComposition.
      */
@@ -323,6 +321,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionComposition;
     }
+
     /**
      * @return Returns the actionDependency.
      */
@@ -337,6 +336,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionDependency;
     }
+
     /**
      * @return Returns the actionExtend.
      */
@@ -351,6 +351,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionExtend;
     }
+
     /**
      * @return Returns the actionGeneralize.
      */
@@ -365,6 +366,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionGeneralize;
     }
+
     /**
      * @return Returns the actionInclude.
      */
@@ -379,6 +381,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionInclude;
     }
+
     /**
      * @return Returns the actionUniAggregation.
      */
@@ -392,6 +395,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionUniAggregation;
     }
+
     /**
      * @return Returns the actionUniAssociation.
      */
@@ -405,6 +409,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionUniAssociation;
     }
+
     /**
      * @return Returns the actionUniComposition.
      */
@@ -418,6 +423,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
         }
         return actionUniComposition;
     }
+
     /**
      * @return Returns the actionUseCase.
      */
@@ -459,20 +465,16 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
     /*
      * Allow all Packages and Classifiers..
      */
-    @SuppressWarnings("unchecked")
-    public Collection getRelocationCandidates(Object root) {
-        Collection c = new HashSet();
-        c.add(Model.getModelManagementHelper()
-                .getAllModelElementsOfKindWithModel(root,
-                        Model.getMetaTypes().getPackage()));
-        c.add(Model.getModelManagementHelper()
-                .getAllModelElementsOfKindWithModel(root,
-                        Model.getMetaTypes().getClassifier()));
+    public Collection<Collection<?>> getRelocationCandidates(Object root) {
+        Collection<Collection<?>> c = new HashSet<>();
+        c.add(Model.getModelManagementHelper().getAllModelElementsOfKindWithModel(root,
+                Model.getMetaTypes().getPackage()));
+        c.add(Model.getModelManagementHelper().getAllModelElementsOfKindWithModel(root,
+                Model.getMetaTypes().getClassifier()));
         return c;
     }
 
-    public void encloserChanged(FigNode enclosed,
-            FigNode oldEncloser, FigNode newEncloser) {
+    public void encloserChanged(FigNode enclosed, FigNode oldEncloser, FigNode newEncloser) {
         // Do nothing.
     }
 
@@ -499,7 +501,7 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
 
     @Override
     public DiagramElement drop(Object droppedObject, Point location) {
-        DiagramElement figNode = null;
+        // DiagramElement figNode = null;
 
         // If location is non-null, convert to a rectangle that we can use
         Rectangle bounds = null;
@@ -534,12 +536,12 @@ public class UMLUseCaseDiagram extends UMLDiagram implements UseCaseDiagram {
             }
         }
         if (figNode != null) {
-            LOG.log(Level.FINE,
-                    "Model element {0} converted to {1}",
-                    new Object[]{modelElement, figNode});
+            LOG.log(Level.FINE, "Model element {0} converted to {1}", 
+                    new Object[] { modelElement, figNode });
         } else {
             LOG.log(Level.FINE, "Dropped object NOT added {0}", figNode);
         }
         return figNode;
     }
+
 }

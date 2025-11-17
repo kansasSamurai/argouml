@@ -86,6 +86,8 @@ public abstract class AbstractFigNode extends FigNodeModelElement {
     private static final int DEFAULT_WIDTH = 200;
     private static final int DEFAULT_HEIGHT = 180;
 
+    private static final long serialVersionUID = 1L;
+
     @Override
     protected Fig createBigPortFig() {
        Fig cpfr = new CubePortFigRect(DEFAULT_X, DEFAULT_Y - DEPTH, 
@@ -122,11 +124,12 @@ public abstract class AbstractFigNode extends FigNodeModelElement {
         super(owner, bounds, settings);
         initFigs();
     }
-    
+
     @Override
+    @SuppressWarnings("deprecation")
     public Object clone() {
         AbstractFigNode figClone = (AbstractFigNode) super.clone();
-        Iterator it = figClone.getFigs().iterator();
+        Iterator<?> it = figClone.getFigs().iterator();
         figClone.setBigPort((FigRect) it.next());
         figClone.cover = (FigCube) it.next();
         it.next();
@@ -189,10 +192,7 @@ public abstract class AbstractFigNode extends FigNodeModelElement {
                 w - DEPTH - 8, nameDim.height);
         getStereotypeFig().setBounds(x + 1, y + DEPTH + 1,
                 w - DEPTH - 2, stereoDim.height);
-        _x = x;
-        _y = y;
-        _w = w;
-        _h = h;
+        setBoundsNoEvent(x, y, w, h);
         firePropChange("bounds", oldBounds, getBounds());
         updateEdges();
     }
@@ -213,7 +213,7 @@ public abstract class AbstractFigNode extends FigNodeModelElement {
     
         if (getLayer() != null) {
             // elementOrdering(figures);
-            Collection contents = getLayer().getContents();
+            Collection<?> contents = getLayer().getContents();
             Collection<FigEdgeModelElement> bringToFrontList = 
                 new ArrayList<FigEdgeModelElement>();
             for (Object o : contents) {
@@ -250,8 +250,8 @@ public abstract class AbstractFigNode extends FigNodeModelElement {
             // add the listeners to the newOwner
             l.add(new Object[] {newOwner, null});
             
-            Collection c = Model.getFacade().getStereotypes(newOwner);
-            Iterator i = c.iterator();
+            Collection<?> c = Model.getFacade().getStereotypes(newOwner);
+            Iterator<?> i = c.iterator();
             while (i.hasNext()) {
                 Object st = i.next();
                 l.add(new Object[] {st, "name"});
